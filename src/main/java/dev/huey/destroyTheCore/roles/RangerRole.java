@@ -166,7 +166,7 @@ public class RangerRole extends Role {
     addExclusiveItem(
       Material.CROSSBOW,
       meta -> {
-        meta.addEnchant(Enchantment.PIERCING, 2, true);
+        meta.addEnchant(Enchantment.QUICK_CHARGE, 2, true);
       }
     );
     addSkill(150 * 20);

@@ -446,6 +446,9 @@ items:
   shame-chestplate:
     name: "<aqua>Lottery Players' Shame Shirt</aqua>"
     desc-1: "You have such a bad luck!"
+  diving-helmet:
+    name: "<aqua>Oxygen Mask</aqua>"
+    desc-1: "Essential gear for divers, allows you to last longer in water"
   damage-assist:
     name: "<aqua>Dark Memories Unveiler</aqua>"
     desc-1: "Strengthen! Memories release!"
@@ -542,11 +545,14 @@ items:
     name: "<aqua>Return to Lobby</aqua>"
     in-lobby: "<red>You're already in lobby</red>"
   absorption-potion:
-    name: "<aqua>Guard Potion +</aqua>"
+    name: "<aqua>Guard Potion</aqua>"
     desc-1: "Holy water blessed by the guardian deity"
   invis-potion:
-    name: "<aqua>Spy Potion +</aqua>"
+    name: "<aqua>Spy Potion</aqua>"
     desc-1: "Made from chameleon essence, it can make you invisible"
+  drug-potion:
+    name: "<aqua>Energy Drink</aqua>"
+    desc-1: "It's probably bad for your health"
   ice-arrow:
     name: "<yellow>Ice Arrow</yellow>"
     desc-1: "<red>Cold<red>"
@@ -595,9 +601,24 @@ items:
   gold-digger-chestplate:
     name: "<aqua>Luminous Warning Shirt</aqua>"
     desc-1: "- <red>Bound item for Gold Diggers</red>"
+  lightbringer-helmet:
+    name: "<aqua>Sacred Halo</aqua>"
+    desc-1: "- <red>Bound item for Lightbringers</red>"
   darkbringer-boots:
     name: "<aqua>Dark Crawler</aqua>"
     desc-1: "- <red>Bound item for Darkbringers</red>"
+  illusionist-helmet:
+    name: "<obf><aqua>Helmet of Illusion</aqua></obf>"
+    desc-1: "- <red>Bound item for Illusionists</red>"
+  illusionist-chestplate:
+    name: "<obf><aqua>Chestplate of Illusion</aqua></obf>"
+    desc-1: "- <red>Bound item for Illusionists</red>"
+  illusionist-leggings:
+    name: "<obf><aqua>Leggings of Illusion</aqua></obf>"
+    desc-1: "- <red>Bound item for Illusionists</red>"
+  illusionist-boots:
+    name: "<obf><aqua>Boots of Illusion</aqua></obf>"
+    desc-1: "- <red>Bound item for Illusionists</red>"
   fairy-elytra:
     name: "<aqua>Broken Wings</aqua>"
     desc-1: "- <red>Bound item for Fairies</red>"
@@ -846,6 +867,11 @@ missions:
   free-lottery:
     title: "<yellow>Happy Lottery Day</yellow>"
     desc: "Free 8 lottery cores for each player"
+  silverfishes:
+    title: "<yellow>Bug of Chaos Invade</yellow>"
+    desc: "Kill the bugs for a lot of Mysterious Relic, but don't fall for the chaos!"
+    bar: "<yellow>Bug of Chaos: <time></yellow>"
+    silverfish: "<yellow>Bug of Chaos</yellow>"
 
 roles:
   default:
@@ -914,7 +940,7 @@ roles:
     feature-2: "Receives 20 free arrows each phase"
     item:
       name: "<aqua>Storm Crossbow</aqua>"
-      detail: "Piercing II crossbow"
+      detail: "Quick Charge II crossbow"
     skill:
       name: "Hunter Trap"
       desc-1: "<dark_purple>Places a trap (Max 3 at a time)</dark_purple>"
@@ -1194,7 +1220,7 @@ roles:
       announce: "<player> used <yellow><role></yellow>'s skill, started flying!"
   darkbringer:
     name: "Darkbringer"
-    desc-1: "<gold>The person you fear most in the darkness</gold>"
+    desc-1: "<gold>The one you fear the most in the darkness</gold>"
     feature-1: "Gains Resistence I when light level is less than 7"
     feature-2: "Gains Darkness I otherwise"
     item:
@@ -1206,11 +1232,31 @@ roles:
       desc-2: "<dark_purple>- 10s when you're in the dark</dark_purple>"
       desc-3: "<dark_purple>- 3s when not</dark_purple>"
       desc-4: "<dark_purple>Targeting the same enemy for 5 times (each within 15s)</dark_purple>"
-      desc-5: "<dark_purple>will release a sonic boom, dealing a fixed damage of 8 hearts</dark_purple>"
+      desc-5: "<dark_purple>Will release a sonic boom, dealing a fixed damage of 8 hearts</dark_purple>"
       desc-6: "<dark_purple>Upon releasing, there is an extra 100s cooldown</dark_purple>"
       announce: "<player> used <yellow><role></yellow>'s skill, darkened <target>! (<aqua><count></aqua>/<dark_aqua><max></dark_aqua>)"
       announce-boom: "<player> used <yellow><role></yellow>'s skill, trigger sonic boom to <target>!"
       no-target: "<red>No target to darken!</red>"
+  lightbringer:
+    name: "Lightbringer"
+    desc-1: "<gold>The one you revere the most in the pure light</gold>"
+    feature-1: "Gains Speed I when light level > 7"
+    feature-2: "Gains Mining Fatigue I & Weakness I otherwise"
+    feature-3: "Enemies within 5 blocks are forced out of invisibility"
+    item:
+      name: "<aqua>Prism of Holy Light</aqua>"
+      detail: "Flame II Glowstone Dust"
+    skill:
+      name: "Dazzling Holy Light"
+      desc-1: "<dark_purple>Inflicts Blindness I and Glowing on all enemies within 10 blocks</dark_purple>"
+      desc-2: "<dark_purple>- 6s when you're in the lights</dark_purple>"
+      desc-3: "<dark_purple>- 2s otherwise</dark_purple>"
+      desc-4: "<dark_purple>If the same target is struck 3 times within 30 seconds</dark_purple>"
+      desc-5: "<dark_purple>Will deal 5 hearts of damage and igniting the target for 15 seconds</dark_purple>"
+      desc-6: "<dark_purple>After triggering, there is an extra 60s cooldown</dark_purple>"
+      announce: "<player> used <yellow><role></yellow>'s skill, lightened <target>! (<aqua><count></aqua>/<dark_aqua><max></dark_aqua>)"
+      announce-judgement: "<player> used <yellow><role></yellow>'s skill, trigger judgement to <target>!"
+      no-target: "<red>No enemies nearby to target!</red>"
   farmer:
     name: "Farmer"
     desc-1: "<gold>Why fight? Growing crops is so much fun!</gold>"
@@ -1220,10 +1266,29 @@ roles:
       detail: "Fortune III iron hoe"
     skill:
       name: "Meal Time"
-      desc-1: "<dark_purple>Apply the food held in offhand evenly among teammates within 10 blocks.</dark_purple>"
+      desc-1: "<dark_purple>Apply the food held in offhand evenly among teammates within 15 blocks.</dark_purple>"
       announce: "<player> used <yellow><role></yellow>'s skill, fed teammates!"
       no-material: "<red>Invalid off-hand item!</red>"
       all-full: "<red>All your teammates are full!</red>"
+  illusionist:
+    name: "Illusionist"
+    desc-1: "<gold>A master of illusion and reality, no one can see through his tricks!</gold>"
+    feature-1: "Full armor set bound to class"
+    item:
+      name: "<aqua>Illusion Feather</aqua>"
+      detail: "Feather Falling III feather"
+    skill:
+      name: "Clones of Illusion"
+      desc-1: "<dark_purple>Locks onto the nearest enemy within 15 blocks</dark_purple>"
+      desc-2: "<dark_purple>Spawns a ring of 8 clones within a 3-block radius of the target; clones vanish automatically after 10s</dark_purple>"
+      desc-3: "<dark_purple>The Illusionist takes the place of one of the clones.</dark_purple>"
+      desc-4: "<dark_purple>If a clone is attacked, it vanishes instantly and deals 2 hearts of spike damage to the attacker</dark_purple>"
+      desc-5: "<dark_purple>If the Illusionist is attacked, all clones are destroyed;</dark_purple>"
+      desc-6: "<dark_purple>the Illusionist suffers Weakness I effect for a duration proportional to the number of remaining clones</dark_purple>"
+      desc-7: "<dark_purple>Use the Illusion Feather to ignite a random clone within 15 blocks (1s cooldown)</dark_purple>"
+      desc-8: "<dark_purple>When a clone is ignited, it leaves behind a Wind Blast effect, inflicting Slowness II and Darkness for 5s on enemies within 3 blocks</dark_purple>"
+      announce: "<player> used the <yellow><role></yellow> skill, cloned themself!"
+      no-target: "<red>No enemies within 15 blocks!</red>"
 
 advancement:
   tab: "Destroy The Core"

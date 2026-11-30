@@ -93,11 +93,11 @@ public class CoreUtils {
   }
   
   static public void dyeTeamColor(ItemStack item, Game.Side side) {
-    item.editMeta(uncastedMeta -> {
-      LeatherArmorMeta meta = (LeatherArmorMeta) uncastedMeta;
-      
-      meta.setColor(side.dyeColor);
-      meta.addItemFlags(ItemFlag.HIDE_DYE);
+    item.editMeta(meta -> {
+      if (meta instanceof LeatherArmorMeta leatherArmorMeta) {
+        leatherArmorMeta.setColor(side.dyeColor);
+        leatherArmorMeta.addItemFlags(ItemFlag.HIDE_DYE);
+      }
     });
   }
   

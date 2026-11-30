@@ -247,7 +247,7 @@ public class KekkaiMasterRole extends Role {
         ev.getDrops().clear();
         ev.setDroppedExp(5);
         
-        kekkai.size = 0;
+        kekkai.duration = 0;
         
         for (Player p : Bukkit.getOnlinePlayers()) p.playSound(
           kekkai.loc,

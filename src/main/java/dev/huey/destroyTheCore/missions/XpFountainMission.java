@@ -23,7 +23,7 @@ public class XpFountainMission extends TimedMission {
   
   @Override
   public void innerTick() {
-    if (!DTC.ticksManager.isParticleTick()) return;
+    if (DTC.ticksManager.ticksCount % 4 != 0) return;
     
     for (int i = 0; i < RandomUtils.range(1, 4); ++i) {
       ExperienceOrb orb = (ExperienceOrb) centerLoc.getWorld().spawnEntity(

@@ -55,8 +55,11 @@ public class EventsManager implements Listener {
     if (checkPaused(ev, ev.getPlayer())) return;
     
     DTC.game.handleInteract(ev);
+    
     DTC.itemsManager.onPlayerInteract(ev);
     DTC.toolsManager.onPlayerInteract(ev);
+    
+    IllusionistRole.onRightClick(ev);
   }
   
   @EventHandler
@@ -293,6 +296,11 @@ public class EventsManager implements Listener {
   @EventHandler
   public void onVehicleDamage(VehicleDamageEvent ev) {
     DTC.game.handleVehicleDamage(ev);
+  }
+  
+  @EventHandler
+  public void onEntityDamage(EntityDamageEvent ev) {
+    IllusionistRole.onEntityDamage(ev);
   }
   
   @EventHandler

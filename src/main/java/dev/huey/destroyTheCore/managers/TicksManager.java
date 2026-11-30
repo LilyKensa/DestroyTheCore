@@ -47,6 +47,7 @@ public class TicksManager {
       
       KekkaiMasterRole.onTick();
       WandererRole.onTick();
+      IllusionistRole.onTick();
       
       GrenadeGen.onTick();
       SensorGen.onTick();

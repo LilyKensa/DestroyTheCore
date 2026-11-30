@@ -69,7 +69,10 @@ public class GuiManager {
         "# - - - - - - - #",
         "# # < # R # > # #"
       )
-      .addIngredient('R', RandomRoleItem.get())
+      .addIngredient(
+        'R',
+        LocUtils.inLobby(pl) ? RandomRoleItem.get() : Item.simple(wallItem)
+      )
       .setContent(
         DTC.rolesManager.roles.values().stream()
           .map(

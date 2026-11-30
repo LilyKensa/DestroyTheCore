@@ -33,6 +33,7 @@ public class PlayerData implements HasStats {
   public int quizQuota = 10;
   public int lotteryShift = 0;
   public int killStreak = 0;
+  public int diedAt = -1;
   public int respawnAt = -1;
   public int attackedCoreAt = -1;
   public int rightClickedAt = -1;
@@ -95,6 +96,7 @@ public class PlayerData implements HasStats {
   
   public void kill() {
     alive = false;
+    diedAt = DTC.ticksManager.ticksCount;
     addDeath();
   }
   

@@ -143,7 +143,7 @@ game:
     messages:
       unknown: "<player> 死了"
       kill: "<player> 被 <killer> <yellow><action></yellow>"
-      kill-actions: "無情虐殺|吊著打|爆打|送往天堂|實力輾壓|壓在地上打|打回原型|打得滿地找牙|殺至血流成河|原地蒸發|強制登出|物理超渡|打成豬頭|打到原地破防|剝皮拆骨|打到媽媽認不得|送上西天|秒成渣|殺得灰飛煙滅|強制退休|嚇到吃手手|送去見老祖|斬首示眾"
+      kill-actions: "殺到在天上飛|介紹給死神|嚐盡鮮血|打到再起不能|輾壓|丟回重生等待區|打成一片虛無|無情虐殺|吊著打|爆打|送往天堂|實力輾壓|壓在地上打|打回原型|打得滿地找牙|殺至血流成河|原地蒸發|強制登出|物理超渡|打成豬頭|打到原地破防|剝皮拆骨|打到媽媽認不得|送上西天|秒成渣|殺得灰飛煙滅|強制退休|嚇到吃手手|送去見老祖|斬首示眾"
     killer-sin: "<red>你因為殺人, 罪惡值增加 2!</red>"
   core-attack:
     title: "核心攻擊"
@@ -157,7 +157,7 @@ game:
   truce:
     warning: "<red>你腦中忽然冒出不該再繼續往前的想法</red>"
     sent-spawn: "<player> 剛才<yellow>迷路了</yellow>結果被半顆心送回家"
-  diamond-broadcast: "這剔透的鑽石終於進入我的口袋啦!|鑽石這般湛藍, 就是我靈魂的顏色!|鑽石的光芒實在是太耀眼了!|鑽石就是人生! 我愛鑽石!|是時候來點鑽石了!|好耶! 我挖到鑽石啦!|得到鑽石的感覺實在太讚了!|我最喜歡挖鑽石了!"
+  diamond-broadcast: "我為了鑽石而來, 得了鑽石而去!|人生除了鑽石, 還有什麼值得留念的?|這剔透的鑽石終於進入我的口袋啦!|鑽石這般湛藍, 就是我靈魂的顏色!|鑽石的光芒實在是太耀眼了!|鑽石就是人生! 我愛鑽石!|是時候來點鑽石了!|好耶! 我挖到鑽石啦!|得到鑽石的感覺實在太讚了!|我最喜歡挖鑽石了!"
   height-warning: "<red>你即將得到高山症!</red>"
   start-canceled: "<red>取消</red>"
   missing-locs:
@@ -485,7 +485,10 @@ items:
     desc-1: "死去的精靈折下的翅膀, 讓凡人也有翱翔天際的能力"
   shame-chestplate:
     name: "<aqua>抽獎者的羞恥襯衫</aqua>"
-    desc-1: "那你運氣也是很差!"
+    desc-1: "你的運氣真不好!"
+  diving-helmet:
+    name: "<aqua>氧氣面罩</aqua>"
+    desc-1: "潛水員必備配備, 能讓你在水中支撐更久"
   damage-assist:
     name: "<aqua>闇釋者</aqua>"
     desc-1: "強化! 記憶釋放!"
@@ -587,6 +590,9 @@ items:
   invis-potion:
     name: "<aqua>間諜水</aqua>"
     desc-1: "變色龍萃取物, 能讓你隱形"
+  drug-potion:
+    name: "<aqua>能量飲料</aqua>"
+    desc-1: "喝這個對身體應該很不好"
   ice-arrow:
     name: "<yellow>冰霜箭</yellow>"
     desc-1: "<red>寒霜<red>"
@@ -635,9 +641,24 @@ items:
   gold-digger-chestplate:
     name: "<aqua>反光警示衣</aqua>"
     desc-1: "- <red>淘金者綁定物品</red>"
+  lightbringer-helmet:
+    name: "<aqua>神聖光環</aqua>"
+    desc-1: "- <red>光明使者綁定物品</red>"
   darkbringer-boots:
-    name: "<aqua>黑暗爬行者</aqua>"
+    name: "<aqua>陰暗爬行者</aqua>"
     desc-1: "- <red>黑暗使者綁定物品</red>"
+  illusionist-helmet:
+    name: "<obf><aqua>幻影頭盔</aqua></obf>"
+    desc-1: "- <red>幻術師綁定物品</red>"
+  illusionist-chestplate:
+    name: "<obf><aqua>幻影鎧甲</aqua></obf>"
+    desc-1: "- <red>幻術師綁定物品</red>"
+  illusionist-leggings:
+    name: "<obf><aqua>幻影護腿</aqua></obf>"
+    desc-1: "- <red>幻術師綁定物品</red>"
+  illusionist-boots:
+    name: "<obf><aqua>幻影鐵靴</aqua></obf>"
+    desc-1: "- <red>幻術師綁定物品</red>"
   fairy-elytra:
     name: "<aqua>折損的羽翼</aqua>"
     desc-1: "- <red>精靈綁定物品</red>"
@@ -886,6 +907,11 @@ missions:
   free-lottery:
     title: "<yellow>抽獎節快樂</yellow>"
     desc: "每人發放 8 個抽獎核心"
+  silverfishes:
+    title: "<yellow>渾沌之蟲來襲</yellow>"
+    desc: "殺死他們已獲得大量渾沌之物, 但小心不要被渾沌所吞噬了!"
+    bar: "<yellow>渾沌之蟲: <time></yellow>"
+    silverfish: "<yellow>渾沌之蟲</yellow>"
 
 roles:
   default:
@@ -954,7 +980,7 @@ roles:
     feature-2: "每階段發放 20 支箭矢"
     item:
       name: "<aqua>暴風弩</aqua>"
-      detail: "貫穿 II 弩"
+      detail: "快速上弦 II 弩"
     skill:
       name: "獵人陷阱"
       desc-1: "<dark_purple>放置一個陷阱 (最多存在 3 個)</dark_purple>"
@@ -1234,7 +1260,7 @@ roles:
       announce: "<player> 使用了<yellow><role></yellow>技能, 飛上了天!"
   darkbringer:
     name: "黑暗使者"
-    desc-1: "<gold>你在黑暗中最懼怕的人</gold>"
+    desc-1: "<gold>陰影交織之處, 希望盡皆湮滅!</gold>"
     feature-1: "當光照強度低於 7 時獲得抗性 I"
     feature-2: "否則黑暗 I"
     item:
@@ -1251,6 +1277,26 @@ roles:
       announce: "<player> 使用了<yellow><role></yellow>技能, 使 <target> 黑暗! (<aqua><count></aqua>/<dark_aqua><max></dark_aqua>)"
       announce-boom: "<player> 使用了<yellow><role></yellow>技能, 對 <target> 使用音爆!"
       no-target: "<red>找不到黑暗目標!</red>"
+  lightbringer:
+    name: "光明使者"
+    desc-1: "<gold>光芒所及之處, 邪惡無所遁形!</gold>"
+    feature-1: "當光照強度高於 7 時獲得加速 I"
+    feature-2: "否則挖掘減速 I & 虛弱 I"
+    feature-3: "身邊 5 格內的隱形敵人會被強制顯形"
+    item:
+      name: "<aqua>聖光稜鏡</aqua>"
+      detail: "火焰 II 螢光石粉"
+    skill:
+      name: "耀眼聖光"
+      desc-1: "<dark_purple>使 10 格內所有敵人獲得失明 & 發光</dark_purple>"
+      desc-2: "<dark_purple>- 當你在強光中時持續 6s</dark_purple>"
+      desc-3: "<dark_purple>- 否則持續 2s</dark_purple>"
+      desc-4: "<dark_purple>若同一目標在 30 秒內累計受到 3 次照射</dark_purple>"
+      desc-5: "<dark_purple>觸發烈日審判, 造成 5 顆心傷害並點燃 15 秒</dark_purple>"
+      desc-6: "<dark_purple>觸發後, 技能冷卻加 60 秒</dark_purple>"
+      announce: "<player> 使用了<yellow><role></yellow>技能, 釋放耀眼聖光!"
+      announce-judgment: "<player> 使用了<yellow><role></yellow>技能, 對 <target> 降下烈日審判!"
+      no-target: "<red>附近沒有可照射的敵人!</red>"
   farmer:
     name: "農夫"
     desc-1: "<gold>打什麼架? 種田多好玩!</gold>"
@@ -1260,10 +1306,29 @@ roles:
       detail: "幸運 III 鐵鋤頭"
     skill:
       name: "用餐時間"
-      desc-1: "<dark_purple>平均分配副手食物給 10 格內隊友食用</dark_purple>"
+      desc-1: "<dark_purple>平均分配副手食物給 15 格內隊友食用</dark_purple>"
       announce: "<player> 使用了<yellow><role></yellow>技能, 餵飽了隊友!"
       no-material: "<red>無效的副手物品!</red>"
       all-full: "<red>你全部的隊友都很飽!</red>"
+  illusionist:
+    name: "幻術師"
+    desc-1: "<gold>賣弄虛實的角色, 誰也看不破他!</gold>"
+    feature-1: "綁定全身盔甲"
+    item:
+      name: "<aqua>幻術羽毛</aqua>"
+      detail: "輕盈 III 羽毛"
+    skill:
+      name: "幻影分身"
+      desc-1: "<dark_purple>鎖定 15 格內最近的敵人</dark_purple>"
+      desc-2: "<dark_purple>在其周圍 3 格半徑生成一圈共 8 個分身, 分身會在 10s 後自動消失</dark_purple>"
+      desc-3: "<dark_purple>幻術師本人會填補其中一個分身的位置</dark_purple>"
+      desc-4: "<dark_purple>分身一受攻擊便會直接消失, 並對目標造成 2 顆心尖刺傷害</dark_purple>"
+      desc-5: "<dark_purple>幻術師本人受攻擊則是會一次銷毀所有分身,</dark_purple>"
+      desc-6: "<dark_purple>並根據所剩的分身數量對幻術師造成對應秒數的虛弱 I 效果</dark_purple>"
+      desc-7: "<dark_purple>使用幻術羽毛可以引燃附近 15 格內隨機一個分身, 冷卻 1s</dark_purple>"
+      desc-8: "<dark_purple>分身被引燃時會留下風彈效果, 並使附近 3 格內的敵人獲得 5s 緩速 II & 黑暗</dark_purple>"
+      announce: "<player> 使用了<yellow><role></yellow>技能, 製造了幻影分身!"
+      no-target: "<red>15 格內沒有敵人!</red>"
 
 advancement:
   tab: "殲滅攻城戰"

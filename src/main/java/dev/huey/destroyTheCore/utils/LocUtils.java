@@ -247,7 +247,7 @@ public class LocUtils {
     Pos pos = oldPos.clone();
     
     if (flip) {
-      pos.yaw(pos.getYaw() + 180);
+      pos.setYaw(pos.getYaw() + 180);
       pos.setX(-pos.getX() + (pos.getX() % 1 == 0 ? 0 : 1));
       pos.setZ(-pos.getZ() + (pos.getZ() % 1 == 0 ? 0 : 1));
     }

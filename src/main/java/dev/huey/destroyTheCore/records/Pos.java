@@ -119,6 +119,16 @@ public class Pos implements ConfigurationSerializable {
     return this;
   }
   
+  public Pos setYaw(float yaw) {
+    this.yaw = yaw;
+    return this;
+  }
+  
+  public Pos setPitch(float pitch) {
+    this.pitch = pitch;
+    return this;
+  }
+  
   public Pos yaw(float yaw) {
     Pos that = clone();
     that.yaw = yaw;

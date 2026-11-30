@@ -157,7 +157,7 @@ public class GrenadeGen extends UsableItemGen {
       Snowball.class,
       pl.getLocation().getDirection()
     );
-    proj.setItem(ItemStack.empty());
+    proj.setItem(new ItemStack(iconType));
     projs.add(proj);
   }
 }

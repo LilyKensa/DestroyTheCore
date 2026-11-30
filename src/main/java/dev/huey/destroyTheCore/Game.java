@@ -16,10 +16,7 @@ import dev.huey.destroyTheCore.managers.RolesManager;
 import dev.huey.destroyTheCore.managers.TicksManager;
 import dev.huey.destroyTheCore.missions.InfiniteOresMission;
 import dev.huey.destroyTheCore.records.*;
-import dev.huey.destroyTheCore.roles.FairyRole;
-import dev.huey.destroyTheCore.roles.GluttonRole;
-import dev.huey.destroyTheCore.roles.KekkaiMasterRole;
-import dev.huey.destroyTheCore.roles.ProvocateurRole;
+import dev.huey.destroyTheCore.roles.*;
 import dev.huey.destroyTheCore.utils.*;
 import io.papermc.paper.chat.ChatRenderer;
 import io.papermc.paper.event.player.AsyncChatEvent;
@@ -1077,7 +1074,7 @@ public class Game {
     
     data.kill();
     
-    PlayerUtils.normalTitleTimes(pl);
+    PlayerUtils.longTitleTimes(pl);
     pl.sendTitlePart(TitlePart.TITLE, TextUtils.$("game.death.title"));
     
     DTC.boardsManager.refresh(pl);
@@ -1674,7 +1671,7 @@ public class Game {
       sendBreakProgress(11 * age / maxAge - 1);
       
       age++;
-      if (phase.isAfter(Phase.DeathPenalty)) age++;
+      if (phase != null && phase.isAfter(Phase.DeathPenalty)) age++;
       if (isFast) age++;
     }
   }

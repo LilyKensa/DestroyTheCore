@@ -724,6 +724,10 @@ public class PlayerUtils {
           }
         }
         
+        if (DTC.ticksManager.ticksCount - data.diedAt < 2 * 20) {
+          updateTitle = false;
+        }
+        
         if (waitTicks <= 0) {
           respawn(pl);
           DTC.quizManager.discard(pl);

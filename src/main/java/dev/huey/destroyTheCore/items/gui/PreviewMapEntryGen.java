@@ -26,6 +26,8 @@ public class PreviewMapEntryGen extends UsableItemGen {
       return;
     }
     
+    if (!PlayerUtils.checkHandCooldown(pl)) return;
+    
     PlayerData data = DTC.game.getPlayerData(pl);
     data.previewing = true;
     

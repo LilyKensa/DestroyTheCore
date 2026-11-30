@@ -81,9 +81,10 @@ public class MissionsManager {
         // new CursedItemMission(),
         // new GoOutsideMission(),
         // new FindSkullMission(),
-        new FastRRTMission(),
-        new KillTargetMission(),
-        new FreeLotteryMission()
+        // new FastRRTMission(),
+        // new KillTargetMission(),
+        // new FreeLotteryMission(),
+        new SilverfishesMission()
       )
     );
   }
