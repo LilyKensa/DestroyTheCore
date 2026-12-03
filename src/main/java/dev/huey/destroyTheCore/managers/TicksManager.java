@@ -43,6 +43,7 @@ public class TicksManager {
       
       DTC.game.onTick();
       
+      DTC.arenaManager.onTick();
       DTC.missionsManager.onTick();
       
       KekkaiMasterRole.onTick();

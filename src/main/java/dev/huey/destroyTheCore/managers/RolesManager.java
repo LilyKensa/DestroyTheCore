@@ -84,15 +84,15 @@ public class RolesManager {
       new RangerRole(), // Lv 6
       new WandererRole(), // Lv 7
       new HackerRole(), // Lv 7
-      // new GamblerRole(), // Lv 8
-      // new MoleRole(), // Lv 8
-      new LightbringerRole(), // Lv 8
-      new DarkbringerRole(),
-      new IllusionistRole() // Lv 9
+      new IllusionistRole() // Lv 8
+      // new GamblerRole(),
+      // new MoleRole(),
+      // new LightbringerRole(),
+      // new DarkbringerRole(),
     ).collect(
       Collectors.toMap(r -> r.id, r -> r, (e, n) -> e, LinkedHashMap::new)
     );
-    
+      
     loadTranslations();
   }
   
@@ -144,7 +144,7 @@ public class RolesManager {
     DTC.game.enforceDisplay(pl);
     DTC.boardsManager.refresh(pl);
     
-    if (!LocUtils.inLive(pl)) return;
+    if (!LocUtils.inLive(pl) && !LocUtils.inArenaWorld(pl)) return;
     
     PlayerInventory inv = pl.getInventory();
     

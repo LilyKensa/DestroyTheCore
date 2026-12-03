@@ -111,6 +111,7 @@ game:
   prompt-rejoin: "使用 <click:suggest_command:'/shout'><u><white>/rejoin</white></u></click> 指令以重新加入遊戲"
   banned:
     attack:
+      lobby: "<red>你不能在大廳打人!</red>"
       teammate: "<red>別攻擊你的隊友!</red>"
       spectator: "<red>旁觀者不能攻擊!</red>"
       post-respawn: "<red>玩家處於重生後保護狀態!</red>"
@@ -129,7 +130,7 @@ game:
       time: "<red>你現在不能破壞方塊!</red>"
       lobby: "<red>你不能在大廳破壞方塊!</red>"
       rest-area: "<red>你不能在重生等待區附近破壞方塊!</red>"
-      enemy-container: "<red>你被懲罰 10 點罪惡!</red>"
+      enemy-container: "<red>挖敵人的箱子會導致你發光!</red>"
       own-core: "<red>別挖你自己陣營的核心!</red>"
       spectator: "<red>旁觀者不能破壞方塊!</red>"
     pour: "<red>你不能在核心旁倒液體!</red>"
@@ -283,7 +284,7 @@ mission:
     void: "<player> 被<light_purple>傳送到天堂</light_purple>!"
     give-emerald: "每人獲得 <yellow>5 個綠寶石</yellow>!"
     lightning: "全員<light_purple>被閃電劈</light_purple>!"
-    tnt: "<player> 得到<light_purple><lang:entity.minecraft.tnt></light_purple>!"
+    tnt: "<player> 得到 <light_purple><lang:entity.minecraft.tnt></light_purple>!"
     skill-cooldown: "全員技能冷卻<light_purple>增加 120 秒</light_purple>!"
 
 gui:
@@ -326,6 +327,10 @@ gui:
       trades: "編輯品項"
       rename: "命名商店"
       villager: "村民選項"
+    settings: "設定"
+    game-menu: "遊戲選單"
+    item-giver: "無盡倉庫"
+    item-enchanter: "附魔調節器"
   villagers:
     snow: "雪地"
     plains: "平原"
@@ -351,6 +356,13 @@ board:
   ore-type: "  <type>: <dark_purple><value></dark_purple>"
   wins: "<white>贏局</white>: <aqua><wins></aqua>/<dark_aqua><all></dark_aqua> <gold><ratio>%</gold>"
   exp: "<white>等級</white> <green><levels></green> [<bar>] <aqua><exp></aqua>/<dark_aqua><max></dark_aqua>"
+  arena:
+    refresh-countdown: "<white>練習場重置</white>: <time>"
+    empty: "<white>成為第一個核心攻擊者!</white>"
+    desc: "<white>核心攻擊次數</white>"
+    first: "| <yellow>第 1 名</yellow> - <players> - <aqua><count></aqua>"
+    second: "| <gold>第 2 名</gold> - <players> - <aqua><count></aqua>"
+    third: "| <red>第 3 名</red> - <players> - <aqua><count></aqua>"
 
 command:
   not-found: "沒有這種指令!"
@@ -446,6 +458,12 @@ commands:
     title: "<yellow><player> 的資訊:</yellow>"
     line-prefix: "| "
     player-not-found: "<red>Can't find the specific player!</red>"
+  arena:
+    unclear: "<red>請指定一個動作!</red>"
+    invalid-action: "<red>無效的動作!</red>"
+    refreshing: "<green>正在重新載入練習場地圖!</green>"
+    opened: "<green>已開啟練習場!<green>"
+    closed: "<green>已關閉練習場!<green>"
 
 items:
   absorption-helmet:
@@ -581,6 +599,10 @@ items:
   preview-map-entry:
     name: "<aqua>觀察地圖</aqua>"
     only-lobby: "<red>你只能在大廳選擇觀察地圖!</red>"
+  game-menu:
+    name: "<aqua>遊戲選單</aqua>"
+  arena-entry:
+    name: "<aqua>進入練習場</aqua>"
   return-to-lobby:
     name: "<aqua>回到大廳</aqua>"
     in-lobby: "<red>你已經在大廳了!</red>"
@@ -605,9 +627,9 @@ items:
     desc-1: "<red>中毒 I (8s)</red>"
   lottery:
     name: "<light_purple>樂透</light_purple>"
-    desc-1: "15% 大獎"
-    desc-2: "35% 普通物品"
-    desc-3: "50% 垃圾"
+    desc-1: "25% 稀有物品: 神裝, 武器, 藥水"
+    desc-2: "45% 普通物品: 食物, 礦物, 箭矢"
+    desc-3: "30% 雜項物品 & 負面效果"
     prefix: "[<light_purple>樂透</light_purple>] "
     item-lore: "- <gold>樂透獎品</gold>"
     announce:
@@ -752,7 +774,6 @@ items:
 
 tools:
   cancel: "離開編輯模式"
-  core: "核心"
   join-green: "加入綠隊區"
   join-red: "加入紅隊區"
   join-spectator: "加入旁觀者區"
@@ -760,11 +781,20 @@ tools:
   rest-area: "重生等待區"
   spawnpoints: "重生點"
   start-button: "開始按鈕"
-  woods: "木頭"
   ores: "一般礦物"
   diamonds: "鑽石礦"
-  shops: "交易所村民"
+  map-core: "核心"
+  map-woods: "木頭"
+  map-shops: "交易所村民"
   mission: "中央任務點"
+  arena-spawn: "練習場出生點"
+  arena-source: "複製區域"
+  arena-destin: "覆蓋區域"
+  arena-core: "無限核心"
+  arena-shops: "交易所村民"
+  arena-woods: "木頭"
+  item-giver: "物品供應"
+  item-enchanter: "附魔調節"
 
 missions:
   chicken:
@@ -912,6 +942,11 @@ missions:
     desc: "殺死他們已獲得大量渾沌之物, 但小心不要被渾沌所吞噬了!"
     bar: "<yellow>渾沌之蟲: <time></yellow>"
     silverfish: "<yellow>渾沌之蟲</yellow>"
+  blind-hunter:
+    title: "<yellow>瞎眼獵人</yellow>"
+    desc: "場中間出現一位瞎了眼的獵人, 會對發出聲音的方向開槍!"
+    boss-bar: "<yellow>瞎眼獵人</yellow>"
+    hunter: "<yellow>瞎眼獵人</yellow>"
 
 roles:
   default:
@@ -948,6 +983,7 @@ roles:
       desc-2: "<dark_purple>- 發光 (60s)</dark_purple>"
       desc-3: "<dark_purple>- 緩速 V & 挖掘減速 V (5s)</dark_purple>"
       desc-4: "<dark_purple>給予自己力量 II (15s)</dark_purple>"
+      desc-5: "<dark_purple>若核心附近無敵人, 則只增加一半的技能冷卻時間</dark_purple>"
       announce: "<player> 使用了<yellow><role></yellow>技能, 正在檢測核心附近的敵人!"
       found-enemy:
         none: "核心附近非常空曠!"

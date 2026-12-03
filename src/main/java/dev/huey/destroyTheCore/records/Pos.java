@@ -153,15 +153,15 @@ public class Pos implements ConfigurationSerializable {
   }
   
   public int floorX() {
-    return (int) x;
+    return Location.locToBlock(x);
   }
   
   public int floorY() {
-    return (int) y;
+    return Location.locToBlock(y);
   }
   
   public int floorZ() {
-    return (int) z;
+    return Location.locToBlock(z);
   }
   
   public Pos add(double dx, double dy, double dz) {

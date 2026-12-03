@@ -4,6 +4,7 @@ import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.bases.Role;
 import dev.huey.destroyTheCore.managers.RolesManager;
+import dev.huey.destroyTheCore.utils.LocUtils;
 import java.util.HashMap;
 import java.util.Map;
 import org.bukkit.Material;
@@ -126,6 +127,7 @@ public class PlayerData implements HasStats {
   }
   
   public boolean isGaming() {
-    return alive && side != Game.Side.SPECTATOR;
+    return LocUtils.inArena(owner.getLocation()) ||
+      (alive && side != Game.Side.SPECTATOR);
   }
 }

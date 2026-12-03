@@ -71,6 +71,7 @@ game:
   prompt-rejoin: "Use <click:suggest_command:'/shout'><u><white>/rejoin</white></u></click> to go back to the game"
   banned:
     attack:
+      lobby: "<red>You can't attack players in lobby!</red>"
       teammate: "<red>You can't attack your teammate!</red>"
       spectator: "<red>Spectators can't attack!</red>"
       post-respawn: "<red>The player is in protected state after respawning!</red>"
@@ -89,7 +90,7 @@ game:
       time: "<red>You can't break blocks now!</red>"
       lobby: "<red>You can't break blocks here!</red>"
       rest-area: "<red>You can't break blocks near rest area!</red>"
-      enemy-container: "<red>You are fined with 10 sin!</red>"
+      enemy-container: "<red>Breaking enemy's containers results in glowing!</red>"
       own-core: "<red>That's your own core!</red>"
       spectator: "<red>Spectators can't break blocks!</red>"
     pour: "<red>You can't pour liquids near cores!</red>"
@@ -286,6 +287,10 @@ gui:
       trades: "Editing Shop"
       rename: "Renaming Shop"
       villager: "Villager Options"
+    settings: "Settings"
+    game-menu: "Game Menu"
+    item-giver: "Infinite Storage"
+    item-enchanter: "Enchantments Controller"
   villagers:
     snow: "Snow"
     plains: "Plains"
@@ -311,6 +316,13 @@ board:
   ore-type: "  <type>: <dark_purple><value></dark_purple>"
   wins: "<white>Wins</white>: <aqua><wins></aqua>/<dark_aqua><all></dark_aqua> <gold><ratio>%</gold>"
   exp: "<white>Level</white> <green><levels></green> [<bar>] <aqua><exp></aqua>/<dark_aqua><max></dark_aqua>"
+  arena:
+    refresh-countdown: "<white>Arena Reset</white>: <time>"
+    empty: "<white>Be the first to attack the core!</white>"
+    desc: "<white>Core Attacks</white>"
+    first: "| <yellow>1st</yellow> - <players> - <aqua><count></aqua>"
+    second: "| <gold>2nd</gold> - <players> - <aqua><count></aqua>"
+    third: "| <red>3rd</red> - <players> - <aqua><count></aqua>"
 
 command:
   not-found: "Unknown command!"
@@ -406,6 +418,12 @@ commands:
     title: "<yellow>Stats of <player>:</yellow>"
     line-prefix: "| "
     player-not-found: "<red>Can't find the specific player!</red>"
+  arena:
+    unclear: "<red>Please specify an action!</red>"
+    invalid-action: "<red>Invalid action!</red>"
+    refreshing: "<green>Refreshing practice arena map!</green>"
+    opened: "<green>Opened practice arena!<green>"
+    closed: "<green>Closed practice arena!<green>"
 
 items:
   absorption-helmet:
@@ -541,6 +559,10 @@ items:
   preview-map-entry:
     name: "<aqua>Preview Map</aqua>"
     only-lobby: "<red>You can only preview map in lobby!</red>"
+  game-menu:
+    name: "<aqua>Game Menu</aqua>"
+  arena-entry:
+    name: "<aqua>Enter Practice Arena</aqua>"
   return-to-lobby:
     name: "<aqua>Return to Lobby</aqua>"
     in-lobby: "<red>You're already in lobby</red>"
@@ -565,9 +587,9 @@ items:
     desc-1: "<red>Poison I (8s)</red>"
   lottery:
     name: "<light_purple>Lottery</light_purple>"
-    desc-1: "15% Treasure"
-    desc-2: "35% Normal Stuff"
-    desc-3: "50% Junk"
+    desc-1: "25% Rare items: legendary gear, weapons, potions"
+    desc-2: "45% Common items: food, ores, arrows"
+    desc-3: "30% Misc. items & Negative effects"
     prefix: "[<light_purple>Lottery</light_purple>] "
     item-lore: "- <gold>Lottery prize</gold>"
     announce:
@@ -712,7 +734,6 @@ items:
 
 tools:
   cancel: "Leave Editor"
-  core: "Core"
   join-green: "Green Join Platform"
   join-red: "Red Join Platform"
   join-spectator: "Spectator Join Platform"
@@ -720,11 +741,20 @@ tools:
   rest-area: "Rest Area"
   spawnpoints: "Spawnpoint"
   start-button: "Start Button"
-  woods: "Woods"
   ores: "Ores"
   diamonds: "Diamonds"
-  shops: "Villagers"
+  map-core: "Core"
+  map-woods: "Woods"
+  map-shops: "Villagers"
   mission: "Mission Center"
+  arena-spawn: "Arena Spawn"
+  arena-core: "Infinite Core"
+  arena-source: "Clone Source"
+  arena-destin: "Clone Destination"
+  arena-shops: "Shops"
+  arena-woods: "Woods"
+  item-giver: "Item Supplier"
+  item-enchanter: "Item Enchanter"
 
 missions:
   chicken:
@@ -872,6 +902,11 @@ missions:
     desc: "Kill the bugs for a lot of Mysterious Relic, but don't fall for the chaos!"
     bar: "<yellow>Bug of Chaos: <time></yellow>"
     silverfish: "<yellow>Bug of Chaos</yellow>"
+  blind-hunter:
+    title: "<yellow>Blind Hunter</yellow>"
+    desc: "A blind hunter appears in the central and will fire shots in the direction of any sound!"
+    boss-bar: "<yellow>Blind Hunter</yellow>"
+    hunter: "<yellow>Blind Hunter</yellow>"
 
 roles:
   default:

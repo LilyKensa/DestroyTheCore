@@ -1,5 +1,6 @@
 package dev.huey.destroyTheCore.commands;
 
+import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.bases.Subcommand;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import java.util.List;
@@ -7,9 +8,7 @@ import org.bukkit.entity.Player;
 
 public class SettingsCommand extends Subcommand {
   public SettingsCommand() {
-    super("setting");
-    addArgument("name", () -> List.of("<name>"));
-    addArgument("operations", () -> List.of("<operations>"));
+    super("settings");
   }
   
   @Override
@@ -18,5 +17,7 @@ public class SettingsCommand extends Subcommand {
       PlayerUtils.reportNoPerm(pl);
       return;
     }
+    
+    DTC.guiManager.openSettings(pl);
   }
 }

@@ -35,6 +35,8 @@ public final class DTC extends JavaPlugin {
   static public MissionsManager missionsManager;
   static public GuiManager guiManager;
   static public TipsManager tipsManager;
+  static public ArenaManager arenaManager;
+  static public ShopsManager shopsManager;
   static public AdvancementsManager advancementsManager;
   static public AntiCheatManager antiCheatManager;
   static public BoardsManager boardsManager;
@@ -67,6 +69,8 @@ public final class DTC extends JavaPlugin {
     missionsManager = new MissionsManager();
     guiManager = new GuiManager();
     tipsManager = new TipsManager();
+    arenaManager = new ArenaManager();
+    shopsManager = new ShopsManager();
     advancementsManager = new AdvancementsManager();
     antiCheatManager = new AntiCheatManager();
     boardsManager = new BoardsManager();
@@ -116,6 +120,7 @@ public final class DTC extends JavaPlugin {
     rolesManager.init();
     guiManager.init();
     tipsManager.init();
+    arenaManager.init();
     advancementsManager.init();
     ticksManager.init();
     

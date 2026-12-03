@@ -5,12 +5,18 @@ import dev.huey.destroyTheCore.managers.ItemsManager;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public class CosmeticsEntryGen extends UsableItemGen {
   
   public CosmeticsEntryGen() {
     super(ItemsManager.ItemKey.COSMETICS_ENTRY, Material.NAUTILUS_SHELL);
     setBound();
+  }
+  
+  @Override
+  public void computeMeta(ItemMeta meta) {
+    meta.setEnchantmentGlintOverride(false);
   }
   
   @Override

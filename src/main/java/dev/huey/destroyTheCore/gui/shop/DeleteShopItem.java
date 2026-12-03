@@ -1,7 +1,7 @@
 package dev.huey.destroyTheCore.gui.shop;
 
 import dev.huey.destroyTheCore.DTC;
-import dev.huey.destroyTheCore.Game;
+import dev.huey.destroyTheCore.managers.ShopsManager;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Material;
@@ -11,7 +11,7 @@ import xyz.xenondevs.invui.item.ItemBuilder;
 
 public class DeleteShopItem {
   
-  static public Item of(Game.Shop shop) {
+  static public Item of(ShopsManager.Shop shop) {
     AtomicBoolean confirming = new AtomicBoolean(false);
     
     return BoundItem.builder()
@@ -31,7 +31,7 @@ public class DeleteShopItem {
           return;
         }
         
-        DTC.game.shops.remove(shop);
+        DTC.shopsManager.shops.remove(shop);
         
         DTC.guiManager.openShopListEditor(click.player());
       })

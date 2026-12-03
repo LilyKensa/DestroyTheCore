@@ -65,13 +65,12 @@ public class LotteryGen extends UsableItemGen {
       public void run() {
         if (age == 20) {
           int totalChance = 0;
-          if (percentage < (totalChance += 30)) {
+          if (percentage < (totalChance += 25)) {
             data.lotteryShift += 2;
             giveTreasure(pl);
             color = Color.ORANGE;
           }
-          else if (percentage < (totalChance += 40)) {
-            data.lotteryShift += 1;
+          else if (percentage < (totalChance += 45)) {
             giveNormal(pl);
             color = Color.FUCHSIA;
           }
@@ -231,6 +230,7 @@ public class LotteryGen extends UsableItemGen {
         getCustomItem(ItemsManager.ItemKey.LEVI_STICK),
         getCustomItem(ItemsManager.ItemKey.INK_ASSIST),
         getCustomItem(ItemsManager.ItemKey.ABSORPTION_HELMET),
+        getCustomItem(ItemsManager.ItemKey.DIVING_HELMET),
         getCustomItem(ItemsManager.ItemKey.ASSIGN_RESPAWN_TIME, 3),
         // getCustomItem(ItemsManager.ItemKey.NETHERITE_SWORD),
         // getCustomItem(ItemsManager.ItemKey.NETHERITE_AXE),

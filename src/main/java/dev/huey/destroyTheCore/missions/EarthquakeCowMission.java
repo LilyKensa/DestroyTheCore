@@ -272,6 +272,7 @@ public class EarthquakeCowMission extends Mission implements Listener {
     end();
   }
   
+  @EventHandler
   public void onEntityRemoveFromWorld(EntityRemoveFromWorldEvent ev) {
     if (!(ev.getEntity() instanceof FallingBlock entity)) return;
     if (!flyingBlocks.containsKey(entity)) return;

@@ -160,7 +160,11 @@ public class ConstructorRole extends Role {
       public void run() {
         for (Vector vec : skillPlacePos.get(step)) {
           Location loc = startLoc.clone().add(vec);
-          if (loc.getBlock().isCollidable()) continue;
+          Block block = loc.getBlock();
+          if (
+            block.isCollidable() ||
+              LocUtils.inArenaSafeArea(block.getLocation())
+          ) continue;
           
           if (DTC.game.map.restArea != null) {
             for (
@@ -177,7 +181,7 @@ public class ConstructorRole extends Role {
             }
           }
           
-          loc.getBlock().setType(Material.OAK_PLANKS);
+          block.setType(Material.OAK_PLANKS);
           
           ParticleUtils.cloud(loc);
         }

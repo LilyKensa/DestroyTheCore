@@ -12,6 +12,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -397,6 +398,13 @@ public class PlayerUtils {
     );
   }
   
+  static public void teleportToArena(Player pl) {
+    pl.teleport(
+      DTC.game.arena.spawn.spawnPoint()
+        .toLoc(DTC.worldsManager.arena)
+    );
+  }
+  
   static public void resetHunger(Player pl) {
     pl.setFoodLevel(20);
     pl.setSaturation(7);
@@ -664,7 +672,8 @@ public class PlayerUtils {
     
     refreshSpectatorAbilities(pl);
     refreshAllSpectatorVisibilities();
-    if (data.side.equals(Game.Side.SPECTATOR)) return;
+    if (!LocUtils.inArenaWorld(pl) && data.side.equals(Game.Side.SPECTATOR))
+      return;
     
     pl.setCooldown(
       Material.KNOWLEDGE_BOOK,
@@ -676,13 +685,21 @@ public class PlayerUtils {
     data.extraSkillReload = 0;
     
     DTC.inventoriesManager.restore(pl);
-    CoreUtils.setTickOut(() -> giveEssentials(pl));
+    CoreUtils.setTickOut(() -> {
+      giveEssentials(pl);
+      pl.getInventory().setHeldItemSlot(0);
+    });
     
     pl.setGameMode(GameMode.SURVIVAL);
     fullyHeal(pl);
     
-    teleportToSpawnPoint(pl);
-    LocUtils.breakNearbyBlocks(pl.getLocation(), 1, 3);
+    if (LocUtils.inArenaWorld(pl)) {
+      teleportToArena(pl);
+    }
+    else {
+      teleportToSpawnPoint(pl);
+      LocUtils.breakNearbyBlocks(pl.getLocation(), 1, 3);
+    }
   }
   
   static public void scheduleRespawn(Player pl) {
@@ -868,24 +885,18 @@ public class PlayerUtils {
   }
   
   static public void giveLobbyItems(Player pl) {
-    pl.getInventory().setItem(
-      2,
-      DTC.itemsManager.gens.get(
-        ItemsManager.ItemKey.COSMETICS_ENTRY
-      ).getItem()
-    );
-    pl.getInventory().setItem(
-      4,
-      DTC.itemsManager.gens.get(
-        ItemsManager.ItemKey.ROLE_SELECTOR
-      ).getItem()
-    );
-    pl.getInventory().setItem(
-      6,
-      DTC.itemsManager.gens.get(
-        ItemsManager.ItemKey.PREVIEW_MAP_ENTRY
-      ).getItem()
-    );
+    BiConsumer<Integer, ItemsManager.ItemKey> setter = (i, key) -> {
+      pl.getInventory().setItem(
+        i,
+        DTC.itemsManager.gens.get(key).getItem()
+      );
+    };
+    
+    setter.accept(1, ItemsManager.ItemKey.GAME_MENU);
+    setter.accept(2, ItemsManager.ItemKey.COSMETICS_ENTRY);
+    setter.accept(4, ItemsManager.ItemKey.ROLE_SELECTOR);
+    setter.accept(6, ItemsManager.ItemKey.PREVIEW_MAP_ENTRY);
+    setter.accept(7, ItemsManager.ItemKey.ARENA_ENTRY);
   }
   
   static final Pattern weaponSuffix = Pattern.compile(
@@ -1009,6 +1020,25 @@ public class PlayerUtils {
     }
     
     if (!hasPickaxe) give(pl, Material.GOLDEN_PICKAXE);
+  }
+  
+  static public void applyCoreAttackEffect(Player pl) {
+    pl.damageItemStack(EquipmentSlot.HAND, 1);
+    pl.setExhaustion(pl.getExhaustion() + 0.2f);
+    
+    BiConsumer<PotionEffectType, Integer> effector = (type, level) -> {
+      PlayerUtils.addEffect(
+        pl,
+        type,
+        10 * 20,
+        level
+      );
+    };
+    
+    effector.accept(PotionEffectType.GLOWING, 1);
+    effector.accept(PotionEffectType.SLOWNESS, 1);
+    effector.accept(PotionEffectType.MINING_FATIGUE, 1);
+    effector.accept(PotionEffectType.WEAKNESS, 1);
   }
   
   static public boolean banBothHandItem(Player pl, Material type) {

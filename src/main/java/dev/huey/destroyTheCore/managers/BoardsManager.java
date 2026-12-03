@@ -2,6 +2,7 @@ package dev.huey.destroyTheCore.managers;
 
 import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.Game;
+import dev.huey.destroyTheCore.helpers.TopThree;
 import dev.huey.destroyTheCore.records.PlayerData;
 import dev.huey.destroyTheCore.records.SideData;
 import dev.huey.destroyTheCore.records.Stats;
@@ -20,6 +21,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import xyz.xenondevs.invui.util.TriConsumer;
 
 public class BoardsManager {
   
@@ -44,7 +46,7 @@ public class BoardsManager {
       )
     );
     
-    if (inGame) {
+    if (!LocUtils.inLobby(pl) || inGame) {
       lines.add(
         TextUtils.$r(
           "board.role",
@@ -172,6 +174,120 @@ public class BoardsManager {
     else { // Not playing
       Stats stat = DTC.game.getStats(pl);
       
+      lines.add("");
+      
+      if (LocUtils.inArenaWorld(pl)) {
+        TopThree topAttackers = DTC.arenaManager.getTopThreeCoreAttackers();
+        
+        lines.add(
+          TextUtils.$r(
+            "board.arena.refresh-countdown",
+            List.of(
+              Placeholder.unparsed(
+                "time",
+                CoreUtils.formatTime(
+                  Math.ceilDiv(
+                    ArenaManager.autoRefreshInterval - DTC.arenaManager.autoRefreshTime,
+                    20
+                  ),
+                  "§e"
+                )
+              )
+            )
+          )
+        );
+        lines.add("");
+        
+        if (topAttackers.p1.isEmpty()) {
+          lines.add(TextUtils.$r("board.arena.empty"));
+        }
+        else {
+          lines.add(TextUtils.$r("board.arena.desc"));
+          
+          TriConsumer<String, List<Player>, Integer> sender = (
+            name, players, count
+          ) -> {
+            if (players.isEmpty()) return;
+            
+            lines.add(
+              TextUtils.$r(
+                "board.arena." + name,
+                List.of(
+                  Placeholder.component(
+                    "players",
+                    Component.join(
+                      JoinConfiguration.separator(Component.text(", ")),
+                      players.stream().map(PlayerUtils::getName)
+                        .toList().toArray(new Component[0])
+                    )
+                  ),
+                  Placeholder.component("count", Component.text(count))
+                )
+              )
+            );
+          };
+          
+          sender.accept("first", topAttackers.p1, topAttackers.v1);
+          sender.accept("second", topAttackers.p2, topAttackers.v2);
+          sender.accept("third", topAttackers.p3, topAttackers.v3);
+        }
+      }
+      else {
+        lines.addAll(
+          List.of(
+            TextUtils.$r(
+              "board.wins",
+              List.of(
+                Placeholder.component("wins", Component.text(stat.wins)),
+                Placeholder.component("all", Component.text(stat.games)),
+                Placeholder.unparsed(
+                  "ratio",
+                  stat.games == 0 ? "0.0"
+                    : CoreUtils.toFixed(
+                      100D * stat.wins / stat.games
+                    )
+                )
+              )
+            ),
+            TextUtils.$r(
+              "board.kd",
+              List.of(
+                Placeholder.component("kills", Component.text(stat.kills)),
+                Placeholder.component("deaths", Component.text(stat.deaths))
+              )
+            ),
+            TextUtils.$r(
+              "board.attacks",
+              List.of(
+                Placeholder.component("value", Component.text(stat.coreAttacks))
+              )
+            ),
+            TextUtils.$r(
+              "board.ores",
+              List.of(
+                Placeholder.component(
+                  "value",
+                  Component.text(
+                    stat.ores.values().stream().reduce(0, Integer::sum)
+                  )
+                )
+              )
+            ),
+            TextUtils.$r(
+              "board.skills",
+              List.of(
+                Placeholder.component(
+                  "value",
+                  Component.text(stat.skills)
+                )
+              )
+            )
+          )
+        );
+      }
+
+      lines.add("");
+      
       double levelRatio = Math.min(
         Math.max(0, (double) stat.exp / stat.maxExp),
         1
@@ -179,55 +295,6 @@ public class BoardsManager {
       
       lines.addAll(
         List.of(
-          "",
-          TextUtils.$r(
-            "board.wins",
-            List.of(
-              Placeholder.component("wins", Component.text(stat.wins)),
-              Placeholder.component("all", Component.text(stat.games)),
-              Placeholder.unparsed(
-                "ratio",
-                stat.games == 0 ? "0.0"
-                  : CoreUtils.toFixed(
-                    100D * stat.wins / stat.games
-                  )
-              )
-            )
-          ),
-          TextUtils.$r(
-            "board.kd",
-            List.of(
-              Placeholder.component("kills", Component.text(stat.kills)),
-              Placeholder.component("deaths", Component.text(stat.deaths))
-            )
-          ),
-          TextUtils.$r(
-            "board.attacks",
-            List.of(
-              Placeholder.component("value", Component.text(stat.coreAttacks))
-            )
-          ),
-          TextUtils.$r(
-            "board.ores",
-            List.of(
-              Placeholder.component(
-                "value",
-                Component.text(
-                  stat.ores.values().stream().reduce(0, Integer::sum)
-                )
-              )
-            )
-          ),
-          TextUtils.$r(
-            "board.skills",
-            List.of(
-              Placeholder.component(
-                "value",
-                Component.text(stat.skills)
-              )
-            )
-          ),
-          "",
           TextUtils.$r(
             "board.exp",
             List.of(

@@ -192,7 +192,7 @@ public class GuiManager {
       )
       .addIngredient('+', NewShopItem.get())
       .setContent(
-        DTC.game.shops.stream().map(
+        DTC.shopsManager.shops.stream().map(
           shop -> (Item) new AbstractItem() {
             
             @Override
@@ -235,7 +235,7 @@ public class GuiManager {
     window.open();
   }
   
-  public void openShopTradesEditor(Player pl, Game.Shop shop) {
+  public void openShopTradesEditor(Player pl, ShopsManager.Shop shop) {
     List<ItemStack> displayItems = new ArrayList<>();
     for (int i = 0; i + 1 < shop.items.size(); i += 2) {
       ItemStack good = shop.items.get(i).get(), cost = shop.items.get(i + 1)
@@ -311,7 +311,7 @@ public class GuiManager {
     window.open();
   }
   
-  public void openShopRenameEditor(Player pl, Game.Shop shop) {
+  public void openShopRenameEditor(Player pl, ShopsManager.Shop shop) {
     ItemStack item = new ItemStack(shop.blockType);
     item.editMeta(meta -> {
       meta.displayName(
@@ -344,7 +344,7 @@ public class GuiManager {
     window.open();
   }
   
-  public void openShopDetailEditor(Player pl, Game.Shop shop) {
+  public void openShopDetailEditor(Player pl, ShopsManager.Shop shop) {
     List<Item> itemList = new ArrayList<>();
     
     itemList.addAll(
@@ -442,11 +442,86 @@ public class GuiManager {
       .setTitle(TextUtils.$("gui.titles.shop.villager"))
       .setUpperGui(detailsGui)
       .addCloseHandler((reason) -> {
-        if (reason != InventoryCloseEvent.Reason.OPEN_NEW)
+        if (reason != InventoryCloseEvent.Reason.OPEN_NEW) {
           CoreUtils.setTickOut(
             () -> openShopTradesEditor(pl, shop)
           );
+        }
       })
+      .build();
+    
+    window.open();
+  }
+  
+  public void openGameMenu(Player pl) {
+    Gui menuGui = Gui.builder()
+      .setStructure(
+        "# # # # # # # # #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# # # # # # # # #"
+      )
+      .build();
+    
+    Window window = Window.builder()
+      .setViewer(pl)
+      .setTitle(TextUtils.$("gui.titles.game-menu"))
+      .setUpperGui(menuGui)
+      .build();
+    
+    window.open();
+  }
+  
+  public void openSettings(Player pl, boolean fromGameMenu) {
+    Gui settingsGui = PagedGui.itemsBuilder()
+      .setStructure(
+        "# # # # # # # # #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# # < # # # > # #"
+      )
+      .build();
+    
+    Window window = Window.builder()
+      .setViewer(pl)
+      .setTitle(TextUtils.$("gui.titles.settings"))
+      .setUpperGui(settingsGui)
+      .addCloseHandler((reason) -> {
+        if (fromGameMenu) {
+          CoreUtils.setTickOut(
+            () -> openGameMenu(pl)
+          );
+        }
+      })
+      .build();
+    
+    window.open();
+  }
+  
+  public void openSettings(Player pl) {
+    openSettings(pl, false);
+  }
+  
+  public void openItemGiver(Player pl) {
+    Gui giverGui = PagedGui.itemsBuilder()
+      .setStructure(
+        "# # # # # # # # #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# - - - - - - - #",
+        "# # < # # # > # #"
+      )
+      .build();
+    
+    Window window = Window.builder()
+      .setViewer(pl)
+      .setTitle(TextUtils.$("gui.titles.item-giver"))
+      .setUpperGui(giverGui)
       .build();
     
     window.open();

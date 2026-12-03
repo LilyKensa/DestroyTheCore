@@ -10,12 +10,18 @@ import dev.huey.destroyTheCore.utils.TextUtils;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public class ReturnToLobbyGen extends UsableItemGen {
   
   public ReturnToLobbyGen() {
     super(ItemsManager.ItemKey.RETURN_TO_LOBBY, Material.STRUCTURE_VOID);
     setBound();
+  }
+  
+  @Override
+  public void computeMeta(ItemMeta meta) {
+    meta.setEnchantmentGlintOverride(false);
   }
   
   @Override

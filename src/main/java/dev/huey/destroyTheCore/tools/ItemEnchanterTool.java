@@ -6,19 +6,19 @@ import dev.huey.destroyTheCore.records.Pos;
 import org.bukkit.Color;
 import org.bukkit.Material;
 
-public class LobbyTool extends PosTool {
+public class ItemEnchanterTool extends PosTool {
   
-  public LobbyTool() {
-    super("lobby", Material.BREEZE_ROD, Color.AQUA);
+  public ItemEnchanterTool() {
+    super("item-enchanter", Material.ENCHANTED_BOOK, Color.RED);
   }
   
   @Override
   public Pos getPos() {
-    return DTC.game.lobby.spawn;
+    return DTC.game.arena.itemEnchanter;
   }
   
   @Override
   public void setPos(Pos pos) {
-    DTC.game.lobby.spawn = pos.spawnPoint();
+    DTC.game.arena.itemEnchanter = pos;
   }
 }

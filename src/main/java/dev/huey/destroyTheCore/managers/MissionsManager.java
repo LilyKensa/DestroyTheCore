@@ -84,7 +84,8 @@ public class MissionsManager {
         // new FastRRTMission(),
         // new KillTargetMission(),
         // new FreeLotteryMission(),
-        new SilverfishesMission()
+        // new SilverfishesMission(),
+        new BlindHunterMission()
       )
     );
   }

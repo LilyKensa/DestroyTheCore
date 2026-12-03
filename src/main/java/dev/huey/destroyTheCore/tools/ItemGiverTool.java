@@ -6,19 +6,19 @@ import dev.huey.destroyTheCore.records.Pos;
 import org.bukkit.Color;
 import org.bukkit.Material;
 
-public class CoreBlockTool extends PosTool {
+public class ItemGiverTool extends PosTool {
   
-  public CoreBlockTool() {
-    super("core", Material.GOLDEN_SWORD, Color.YELLOW);
+  public ItemGiverTool() {
+    super("item-giver", Material.ENDER_EYE, Color.AQUA);
   }
   
   @Override
   public Pos getPos() {
-    return DTC.game.map.core;
+    return DTC.game.arena.itemGiver;
   }
   
   @Override
   public void setPos(Pos pos) {
-    DTC.game.map.core = pos;
+    DTC.game.arena.itemGiver = pos;
   }
 }

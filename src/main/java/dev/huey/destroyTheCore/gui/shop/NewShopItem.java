@@ -1,7 +1,7 @@
 package dev.huey.destroyTheCore.gui.shop;
 
 import dev.huey.destroyTheCore.DTC;
-import dev.huey.destroyTheCore.Game;
+import dev.huey.destroyTheCore.managers.ShopsManager;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import org.bukkit.Material;
 import xyz.xenondevs.invui.item.BoundItem;
@@ -16,7 +16,7 @@ public class NewShopItem {
           .setCustomName(TextUtils.$("gui.buttons.new-shop.title"))
       )
       .addClickHandler((item, gui, click) -> {
-        DTC.game.shops.add(new Game.Shop());
+        DTC.shopsManager.shops.add(new ShopsManager.Shop());
         DTC.guiManager.openShopListEditor(click.player());
       })
       .build();

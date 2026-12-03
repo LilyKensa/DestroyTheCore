@@ -50,26 +50,29 @@ public class HackerRole extends Role {
     
     PlayerData data = DTC.game.getPlayerData(pl);
     
-    boolean self = LocUtils.canAccess(data.side, pl.getLocation());
+    boolean self = LocUtils.inArena(pl) ||
+      LocUtils.canAccess(data.side, pl.getLocation());
     
-    SideData sd = DTC.game.getSideData(
-      self ? data.side : data.side.opposite()
-    );
-    
-    if (self) {
-      sd.addImmuneChance(
-        SideData.ImmuneChance.Reason.ROLE_HACKER,
-        pl,
-        0.3333,
-        30 * 20
+    if (!LocUtils.inArena(pl)) {
+      SideData sd = DTC.game.getSideData(
+        self ? data.side : data.side.opposite()
       );
-    }
-    else {
-      sd.addExtraDamage(
-        SideData.ExtraDamage.Reason.ROLE_HACKER,
-        pl,
-        30 * 20
-      );
+      
+      if (self) {
+        sd.addImmuneChance(
+          SideData.ImmuneChance.Reason.ROLE_HACKER,
+          pl,
+          0.3333,
+          30 * 20
+        );
+      }
+      else {
+        sd.addExtraDamage(
+          SideData.ExtraDamage.Reason.ROLE_HACKER,
+          pl,
+          30 * 20
+        );
+      }
     }
     
     PlayerUtils.auraBroadcast(

@@ -11,12 +11,18 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public class PreviewMapEntryGen extends UsableItemGen {
   
   public PreviewMapEntryGen() {
     super(ItemsManager.ItemKey.PREVIEW_MAP_ENTRY, Material.ENDER_EYE);
     setBound();
+  }
+  
+  @Override
+  public void computeMeta(ItemMeta meta) {
+    meta.setEnchantmentGlintOverride(false);
   }
   
   @Override

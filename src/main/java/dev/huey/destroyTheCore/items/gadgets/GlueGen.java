@@ -4,6 +4,7 @@ import com.destroystokyo.paper.ParticleBuilder;
 import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
 import dev.huey.destroyTheCore.managers.ItemsManager;
+import dev.huey.destroyTheCore.utils.LocUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -41,6 +42,11 @@ public class GlueGen extends UsableItemGen {
     return projs.contains(proj);
   }
   
+  static public boolean isGoodBlock(Block block) {
+    return block.isPassable() &&
+      !LocUtils.inArenaSafeArea(block.getLocation());
+  }
+  
   public static void onProjectileHit(ProjectileHitEvent ev) {
     Projectile proj = ev.getEntity();
     if (!checkProj(proj)) return;
@@ -60,6 +66,7 @@ public class GlueGen extends UsableItemGen {
       private final Set<Block> visited = new HashSet<>();
       private int placedCount = 0;
       private boolean initialized = false;
+      private Location originLoc;
       
       private final BlockFace[] faces = {
         BlockFace.UP, BlockFace.DOWN,
@@ -67,12 +74,54 @@ public class GlueGen extends UsableItemGen {
         BlockFace.EAST, BlockFace.WEST
       };
       
+      private Block findNearestPassable(Block start, double searchRadiusSq) {
+        if (isGoodBlock(start)) {
+          return start;
+        }
+        
+        Queue<Block> searchQueue = new ArrayDeque<>();
+        Set<Block> searchVisited = new HashSet<>();
+        Location startLoc = start.getLocation();
+        
+        searchQueue.add(start);
+        searchVisited.add(start);
+        
+        while (!searchQueue.isEmpty()) {
+          Block current = searchQueue.poll();
+          
+          for (BlockFace face : faces) {
+            Block neighbor = current.getRelative(face);
+            if (searchVisited.contains(neighbor)) {
+              continue;
+            }
+            searchVisited.add(neighbor);
+            
+            if (
+              neighbor.getLocation().distanceSquared(startLoc) > searchRadiusSq
+            ) {
+              continue;
+            }
+            
+            if (isGoodBlock(neighbor)) {
+              return neighbor;
+            }
+            
+            searchQueue.add(neighbor);
+          }
+        }
+        return null;
+      }
+      
       @Override
       public void run() {
         if (!initialized) {
-          if (center.isPassable()) {
-            queue.add(center);
-            visited.add(center);
+          // Half the radius -> (0.5 * r)^2 = 0.25 * r^2
+          Block validStart = findNearestPassable(center, maxRadiusSq * 0.25);
+          
+          if (validStart != null) {
+            originLoc = validStart.getLocation();
+            queue.add(validStart);
+            visited.add(validStart);
           }
           else {
             this.cancel();
@@ -86,32 +135,29 @@ public class GlueGen extends UsableItemGen {
           return;
         }
         
-        int currentLayerSize = queue.size();
-        for (int i = 0; i < currentLayerSize; i++) {
+        while (!queue.isEmpty()) {
           if (placedCount >= maxBlocks) {
             this.cancel();
             return;
           }
           
           Block current = queue.poll();
+          Location loc = current.getLocation();
           
-          if (
-            current.getLocation().distanceSquared(
-              center.getLocation()
-            ) >= maxRadiusSq
-          ) {
-            this.cancel();
-            return;
+          // Use 'continue' instead of 'cancel()' so one edge hitting maxRadiusSq
+          // doesn't abort other valid directions in the queue
+          if (loc.distanceSquared(originLoc) >= maxRadiusSq) {
+            continue;
           }
           
-          if (current.isPassable()) {
+          if (isGoodBlock(current) && !LocUtils.inArenaSafeArea(loc)) {
             current.setType(blockType);
-            blockSet.add(current.getLocation());
+            blockSet.add(loc);
             placedCount++;
             
             for (BlockFace face : faces) {
               Block neighbor = current.getRelative(face);
-              if (!visited.contains(neighbor) && neighbor.isPassable()) {
+              if (!visited.contains(neighbor) && isGoodBlock(neighbor)) {
                 visited.add(neighbor);
                 queue.add(neighbor);
               }

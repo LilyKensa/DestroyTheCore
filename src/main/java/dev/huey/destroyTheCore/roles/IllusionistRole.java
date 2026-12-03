@@ -44,9 +44,7 @@ public class IllusionistRole extends Role {
       this.ownerId = owner.getUniqueId();
       this.side = DTC.game.getPlayerData(owner).side;
       
-      // Pick which of the 8 ring slots the real Illusionist will occupy
-      int realSlot = RandomUtils.range(0, cloneCount);
-      
+      List<Location> ringSlots = new ArrayList<>();
       for (int i = 0; i < cloneCount; i++) {
         double angle = (2 * Math.PI / cloneCount) * i;
         double offsetX = Math.cos(angle) * ringRadius;
@@ -67,20 +65,33 @@ public class IllusionistRole extends Role {
           spawnLoc.setY(spawnLoc.getY() + 1);
         }
         
-        // Make the entity face the locked target
         Vector lookDir = targetLoc.toVector().subtract(spawnLoc.toVector());
         if (lookDir.lengthSquared() > 0) {
           spawnLoc.setDirection(lookDir);
         }
         
-        if (i == realSlot) {
-          owner.teleport(spawnLoc);
-        }
-        else {
-          spawnClone(owner, spawnLoc);
-        }
-        ParticleUtils.cloud(spawnLoc);
+        ringSlots.add(spawnLoc);
       }
+      
+      Location origin = owner.getLocation();
+      for (int i = 0; i < cloneCount - 1; i++) {
+        spawnClone(owner, origin);
+      }
+      
+      Collections.shuffle(ringSlots);
+      CoreUtils.setTickOut(() -> {
+        owner.teleport(ringSlots.get(0));
+        ParticleUtils.cloud(ringSlots.get(0));
+        
+        for (int i = 0; i < clones.size(); i++) {
+          Mannequin clone = clones.get(i);
+          if (clone.isValid()) {
+            Location dest = ringSlots.get(i + 1);
+            clone.teleport(dest);
+            ParticleUtils.cloud(dest);
+          }
+        }
+      });
     }
     
     private void spawnClone(Player owner, Location loc) {
@@ -338,7 +349,7 @@ public class IllusionistRole extends Role {
       }
     );
     addSkill(120 * 20, searchRadius);
-    addLevelReq(9);
+    addLevelReq(8);
   }
   
   @Override

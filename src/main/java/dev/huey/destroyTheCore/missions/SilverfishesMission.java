@@ -84,7 +84,10 @@ public class SilverfishesMission extends TimedMission {
         );
       }
     );
+    
     fishIds.put(fish.getUniqueId(), RandomUtils.pick(randomEffects));
+    
+    DTC.missionsManager.team.addEntity(fish);
   }
   
   @EventHandler

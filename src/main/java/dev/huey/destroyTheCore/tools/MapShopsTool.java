@@ -7,10 +7,10 @@ import java.util.Set;
 import org.bukkit.Color;
 import org.bukkit.Material;
 
-public class ShopsTool extends PosListTool {
+public class MapShopsTool extends PosListTool {
   
-  public ShopsTool() {
-    super("shops", Material.VILLAGER_SPAWN_EGG, Color.MAROON);
+  public MapShopsTool() {
+    super("map-shops", Material.VILLAGER_SPAWN_EGG, Color.MAROON);
   }
   
   @Override

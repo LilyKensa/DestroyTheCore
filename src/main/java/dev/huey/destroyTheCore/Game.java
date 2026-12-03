@@ -9,11 +9,9 @@ import com.destroystokyo.paper.ParticleBuilder;
 import dev.huey.destroyTheCore.bases.ItemGen;
 import dev.huey.destroyTheCore.bases.Mission;
 import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
+import dev.huey.destroyTheCore.helpers.TopThree;
 import dev.huey.destroyTheCore.items.gadgets.GrenadeGen;
-import dev.huey.destroyTheCore.managers.AntiCheatManager;
-import dev.huey.destroyTheCore.managers.ItemsManager;
-import dev.huey.destroyTheCore.managers.RolesManager;
-import dev.huey.destroyTheCore.managers.TicksManager;
+import dev.huey.destroyTheCore.managers.*;
 import dev.huey.destroyTheCore.missions.InfiniteOresMission;
 import dev.huey.destroyTheCore.records.*;
 import dev.huey.destroyTheCore.roles.*;
@@ -29,7 +27,6 @@ import java.util.regex.Pattern;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.bossbar.BossBarViewer;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentBuilder;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -63,7 +60,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.*;
-import org.bukkit.util.Vector;
 
 public class Game {
   
@@ -71,6 +67,7 @@ public class Game {
   public boolean paused = false;
   
   static public class LobbyPos implements ConfigurationSerializable {
+    
     public Pos spawn = null;
     public Pos startButton = null;
     public Region joinRed = null;
@@ -107,7 +104,59 @@ public class Game {
     }
   }
   
+  static public class ArenaPos implements ConfigurationSerializable {
+    
+    public Pos spawn = null;
+    public Pos core = null;
+    public Pos itemGiver = null;
+    public Pos itemEnchanter = null;
+    public Region cloneSource = null;
+    public Region cloneDestin = null;
+    public Set<Pos> woods = new HashSet<>();
+    public Set<Pos> shops = new HashSet<>();
+    
+    @Override
+    public Map<String, Object> serialize() {
+      Map<String, Object> map = new HashMap<>();
+      
+      BiConsumer<String, Object> pusher = (key, value) -> {
+        if (value != null) map.put(key, value);
+      };
+      
+      pusher.accept("spawn", spawn);
+      pusher.accept("core", core);
+      pusher.accept("giver", itemGiver);
+      pusher.accept("enchanter", itemEnchanter);
+      pusher.accept("clone-source", cloneSource);
+      pusher.accept("clone-destination", cloneDestin);
+      pusher.accept("woods", new ArrayList<>(woods));
+      pusher.accept("shops", new ArrayList<>(shops));
+      
+      return map;
+    }
+    
+    static public ArenaPos deserialize(Map<String, Object> map) {
+      ArenaPos ap = new ArenaPos();
+      
+      ap.spawn = (Pos) map.getOrDefault("spawn", null);
+      ap.core = (Pos) map.getOrDefault("core", null);
+      ap.itemGiver = (Pos) map.getOrDefault("giver", null);
+      ap.itemEnchanter = (Pos) map.getOrDefault("enchanter", null);
+      ap.cloneSource = (Region) map.getOrDefault("clone-source", null);
+      ap.cloneDestin = (Region) map.getOrDefault("clone-destination", null);
+      
+      Function<String, List<Pos>> loader = CoreUtils.listLoader(Pos.class)
+        .compose(map::get);
+      
+      ap.woods = new HashSet<>(loader.apply("woods"));
+      ap.shops = new HashSet<>(loader.apply("shops"));
+      
+      return ap;
+    }
+  }
+  
   static public class MapPos implements ConfigurationSerializable {
+    
     public Pos restArea = null;
     public Pos core = null;
     public Pos mission = null;
@@ -159,143 +208,10 @@ public class Game {
   }
   
   public LobbyPos lobby = new LobbyPos();
+  public ArenaPos arena = new ArenaPos();
   public MapPos map = new MapPos();
   
-  public record VillagerData(Location loc, Villager villager) {
-  }
-  
-  public List<VillagerData> villagers = new ArrayList<>();
-  
-  public void updateVillagers() {
-    villagers.removeIf(vd -> !vd.villager.isValid() || vd.villager.isDead());
-    
-    for (VillagerData vd : villagers) {
-      Location loc = vd.loc.clone();
-      Villager villager = vd.villager;
-      
-      PlayerUtils.allGaming().stream()
-        .filter(
-          p -> LocUtils.near(
-            p,
-            villager,
-            5
-          )
-        )
-        .map(
-          p -> LocUtils.hitboxCenter(p)
-            .toVector()
-            .subtract(LocUtils.hitboxCenter(villager).toVector())
-        )
-        .min(Comparator.comparing(Vector::lengthSquared))
-        .ifPresentOrElse((vector) -> {
-          villager.setCustomNameVisible(true);
-          loc.setDirection(vector);
-        }, () -> {
-          villager.setCustomNameVisible(false);
-        });
-      
-      villager.setRotation(loc.getYaw(), loc.getPitch());
-    }
-  }
-  
-  static public class Shop implements ConfigurationSerializable {
-    public String name = "Anonymous Shop";
-    public Villager.Type biome = Villager.Type.PLAINS;
-    public Villager.Profession prof = Villager.Profession.NONE;
-    public Material blockType = Material.BEDROCK;
-    
-    public List<MaybeGen> items = new ArrayList<>();
-    
-    public Villager summonVillager(Location loc, Side side) {
-      World world = loc.getWorld();
-      
-      Villager villager = (Villager) world.spawnEntity(
-        loc,
-        EntityType.VILLAGER
-      );
-      
-      villager.setAI(false);
-      villager.setNoPhysics(true);
-      villager.setCanPickupItems(false);
-      villager.setPersistent(true);
-      villager.setInvulnerable(true);
-      
-      villager.setVillagerType(biome);
-      villager.setProfession(prof);
-      
-      villager.customName(Component.text(name).color(side.color));
-      
-      List<MerchantRecipe> recipes = new ArrayList<>();
-      
-      List<ItemStack> itemList = items.stream().map(MaybeGen::get).toList();
-      
-      for (int i = 0; i + 1 < itemList.size(); i += 2) {
-        ItemStack good = itemList.get(i), cost = itemList.get(i + 1);
-        
-        MerchantRecipe customTrade = new MerchantRecipe(
-          good,
-          0,
-          Integer.MAX_VALUE,
-          false,
-          0,
-          0.0f
-        );
-        customTrade.addIngredient(cost);
-        
-        recipes.add(customTrade);
-      }
-      
-      villager.setRecipes(recipes);
-      
-      return villager;
-    }
-    
-    @Override
-    public Map<String, Object> serialize() {
-      Map<String, Object> map = new HashMap<>();
-      
-      BiConsumer<String, Object> pusher = (key, value) -> {
-        if (value != null) map.put(key, value);
-      };
-      
-      pusher.accept("name", name);
-      pusher.accept("biome", biome.key().asString());
-      pusher.accept("profession", prof.key().asString());
-      pusher.accept("block-type", blockType.name());
-      pusher.accept("items", items);
-      
-      return map;
-    }
-    
-    static public Shop deserialize(Map<String, Object> map) {
-      Shop shop = new Shop();
-      
-      if (map.containsKey("name")) shop.name = (String) map.get("name");
-      if (map.containsKey("biome")) shop.biome = Registry.VILLAGER_TYPE.get(
-        Key.key(
-          (String) map.get("biome")
-        )
-      );
-      if (map.containsKey("profession"))
-        shop.prof = Registry.VILLAGER_PROFESSION.get(
-          Key.key((String) map.get("profession"))
-        );
-      if (map.containsKey("block-type")) shop.blockType = Material.valueOf(
-        (String) map.get("block-type")
-      );
-      
-      Function<String, List<MaybeGen>> loader = CoreUtils.listLoader(
-        MaybeGen.class
-      )
-        .compose(map::get);
-      
-      shop.items = loader.apply("items");
-      
-      return shop;
-    }
-  }
-  
-  public List<Shop> shops = new ArrayList<>();
+  public List<ShopsManager.VillagerData> villagers = new ArrayList<>();
   
   public enum Phase {
     CoreWilting(5, "core-wilting", null),
@@ -593,7 +509,7 @@ public class Game {
         "level",
         Criteria.DUMMY,
         Component.text("☆").color(
-          NamedTextColor.DARK_AQUA
+          NamedTextColor.YELLOW
         )
       );
       
@@ -690,7 +606,7 @@ public class Game {
       DTC.inventoriesManager.store(pl);
       
       PlayerInventory inv = pl.getInventory();
-      
+      inv.clear();
       PlayerUtils.giveLobbyItems(pl);
       inv.setHeldItemSlot(4);
       
@@ -739,8 +655,9 @@ public class Game {
   
   public boolean checkSpectatorAction(Player pl) {
     PlayerData data = getPlayerData(pl);
-    return (isPlaying &&
-      data.side == Side.SPECTATOR) || data.previewing;
+    return !LocUtils.inArenaWorld(pl) &&
+      ((isPlaying && data.side == Side.SPECTATOR) ||
+        data.previewing);
   }
   
   public void handleVehicleDamage(VehicleDamageEvent ev) {
@@ -815,99 +732,107 @@ public class Game {
     Player attacker, Player victim, Projectile proj,
     EntityDamageByEntityEvent ev
   ) {
-    if (isPlaying) {
-      if (
-        ev.getDamageSource().getDamageType() == DamageType.SPEAR &&
-          DTC.itemsManager.checkGen(
-            attacker.getInventory().getItemInMainHand(),
-            ItemsManager.ItemKey.DASH_SPEAR
-          )
-      ) {
-        ev.setCancelled(true);
-        return;
-      }
-      
-      double damage = ev.getDamage(), finalDamage = ev.getFinalDamage();
-      
-      boolean isGrenade = proj != null && GrenadeGen.checkExploding(proj);
-      if (isGrenade) {
-        damage *= GrenadeGen.damageMultiplier;
-      }
-      
-      PlayerData attackerData = getPlayerData(attacker),
-        victimData = getPlayerData(victim);
-      
-      if (attackerData.side.equals(victimData.side)) {
-        if (proj == null) {
-          attacker.sendActionBar(TextUtils.$("game.banned.attack.teammate"));
-        }
-        else if (isGrenade) {
-          ev.setDamage(damage * GrenadeGen.teamDamageMultiplier);
-          return;
-        }
-        
-        ev.setCancelled(true);
-        return;
-      }
-      
-      if (finalDamage <= 0) return;
-      
-      // attackerData.removePostRevive();
-      
-      if (victimData.isPostRespawn()) {
-        attacker.sendActionBar(TextUtils.$("game.banned.attack.post-respawn"));
-        ev.setDamage(0);
-        return;
-      }
-      
-      double damageMultiplier = finalDamage / damage;
-      
-      if (attackerData.role.id == RolesManager.RoleKey.PROVOCATEUR) {
-        damage *= ProvocateurRole.damageRatio;
-      }
-      
-      if (victimData.role.id != RolesManager.RoleKey.PROVOCATEUR) {
-        List<Player> provocateurs = new ArrayList<>();
-        for (Player p : PlayerUtils.getTeammates(victim)) {
-          if (
-            getPlayerData(p).role.id != RolesManager.RoleKey.PROVOCATEUR
-          ) continue;
-          if (!LocUtils.near(p, victim, 10)) continue;
-          
-          provocateurs.add(p);
-        }
-        
-        double damageReduced = 0;
-        for (Player p : provocateurs) {
-          double ratio = ProvocateurRole.getTransferRatio(p);
-          double amount = Math.max(1, damage * ratio / provocateurs.size());
-          
-          PlayerUtils.delayAssign(
-            victim,
-            p,
-            Particle.CRIT,
-            () -> {
-              p.damage(
-                amount,
-                DamageSource.builder(DamageType.PLAYER_ATTACK).withDirectEntity(
-                  attacker
-                ).withCausingEntity(attacker).build()
-              );
-            }
-          );
-          damageReduced += amount;
-        }
-        
-        damage -= damageReduced;
-      }
-      
-      ev.setDamage(damage);
-      DTC.damageManager.addDamage(
-        attacker,
-        victim,
-        damage * damageMultiplier
-      );
+    if (
+      LocUtils.inLobby(attacker) ||
+        LocUtils.inArenaSafeArea(attacker) ||
+        LocUtils.inArenaSafeArea(victim)
+    ) {
+      attacker.sendActionBar(TextUtils.$("game.banned.attack.lobby"));
+      ev.setCancelled(true);
+      return;
     }
+    
+    if (
+      ev.getDamageSource().getDamageType() == DamageType.SPEAR &&
+        DTC.itemsManager.checkGen(
+          attacker.getInventory().getItemInMainHand(),
+          ItemsManager.ItemKey.DASH_SPEAR
+        )
+    ) {
+      ev.setCancelled(true);
+      return;
+    }
+    
+    double damage = ev.getDamage(), finalDamage = ev.getFinalDamage();
+    
+    boolean isGrenade = proj != null && GrenadeGen.checkExploding(proj);
+    if (isGrenade) {
+      damage *= GrenadeGen.damageMultiplier;
+    }
+    
+    PlayerData attackerData = getPlayerData(attacker),
+      victimData = getPlayerData(victim);
+    
+    if (attackerData.side.equals(victimData.side)) {
+      if (proj == null) {
+        attacker.sendActionBar(TextUtils.$("game.banned.attack.teammate"));
+      }
+      else if (isGrenade) {
+        ev.setDamage(damage * GrenadeGen.teamDamageMultiplier);
+        return;
+      }
+      
+      ev.setCancelled(true);
+      return;
+    }
+    
+    if (finalDamage <= 0) return;
+    
+    // attackerData.removePostRevive();
+    
+    if (victimData.isPostRespawn()) {
+      attacker.sendActionBar(TextUtils.$("game.banned.attack.post-respawn"));
+      ev.setDamage(0);
+      return;
+    }
+    
+    double damageMultiplier = finalDamage / damage;
+    
+    if (attackerData.role.id == RolesManager.RoleKey.PROVOCATEUR) {
+      damage *= ProvocateurRole.damageRatio;
+    }
+    
+    if (victimData.role.id != RolesManager.RoleKey.PROVOCATEUR) {
+      List<Player> provocateurs = new ArrayList<>();
+      for (Player p : PlayerUtils.getTeammates(victim)) {
+        if (
+          getPlayerData(p).role.id != RolesManager.RoleKey.PROVOCATEUR
+        ) continue;
+        if (!LocUtils.near(p, victim, 10)) continue;
+        
+        provocateurs.add(p);
+      }
+      
+      double damageReduced = 0;
+      for (Player p : provocateurs) {
+        double ratio = ProvocateurRole.getTransferRatio(p);
+        double amount = Math.max(1, damage * ratio / provocateurs.size());
+        
+        PlayerUtils.delayAssign(
+          victim,
+          p,
+          Particle.CRIT,
+          () -> {
+            p.damage(
+              amount,
+              DamageSource.builder(DamageType.PLAYER_ATTACK).withDirectEntity(
+                attacker
+              ).withCausingEntity(attacker).build()
+            );
+          }
+        );
+        damageReduced += amount;
+      }
+      
+      damage -= damageReduced;
+    }
+    
+    ev.setDamage(damage);
+    DTC.damageManager.addDamage(
+      attacker,
+      victim,
+      damage * damageMultiplier
+    );
     
     if (ev.getFinalDamage() >= 2) {
       victim.removePotionEffect(
@@ -926,11 +851,17 @@ public class Game {
   
   public void handlePlayerDeath(PlayerDeathEvent ev) {
     Player pl = ev.getPlayer();
+    Location loc = pl.getLocation();
     
     if (!PlayerUtils.shouldHandle(pl)) return;
     ev.setCancelled(true);
     
-    if (!LocUtils.inLive(pl.getLocation())) {
+    if (LocUtils.inArenaSafeArea(pl)) {
+      CoreUtils.setTickOut(() -> PlayerUtils.teleportToArena(pl));
+      return;
+    }
+    
+    if (!LocUtils.inLive(loc) && !LocUtils.inArena(loc)) {
       CoreUtils.setTickOut(() -> PlayerUtils.backToLobby(pl));
       return;
     }
@@ -939,16 +870,15 @@ public class Game {
     PlayerUtils.enforceNightVision(pl);
     PlayerUtils.fullyHeal(pl);
     
-    if (!isPlaying) return;
-    
-    CoreUtils.setTickOut(() -> PlayerUtils.teleportToRestArea(pl));
-    
     PlayerData data = getPlayerData(pl);
-    if (!data.alive) return;
+    
+    if (!LocUtils.inArena(loc)) {
+      if (!isPlaying || !data.alive) return;
+    }
     
     FairyRole.resetFlying(pl);
     
-    if (phase.isAfter(Phase.DeathPenalty)) {
+    if (isPlaying && phase.isAfter(Phase.DeathPenalty)) {
       getSideData(pl).directAttackCore();
       checkWinner();
     }
@@ -958,7 +888,7 @@ public class Game {
       SkullMeta meta = (SkullMeta) uncastedMeta;
       meta.setOwningPlayer(pl);
     });
-    pl.getWorld().dropItemNaturally(pl.getLocation(), head);
+    pl.getWorld().dropItemNaturally(loc, head);
     
     DTC.inventoriesManager.applyVanishingCurse(pl);
     DTC.inventoriesManager.dropSome(pl, nextPlayerDropAll ? 1 : 0.1);
@@ -1077,9 +1007,6 @@ public class Game {
     PlayerUtils.longTitleTimes(pl);
     pl.sendTitlePart(TitlePart.TITLE, TextUtils.$("game.death.title"));
     
-    DTC.boardsManager.refresh(pl);
-    PlayerUtils.scheduleRespawn(pl);
-    
     for (Player p : PlayerUtils.getEnemies(pl)) {
       if (!LocUtils.near(p, pl, 15)) continue;
       
@@ -1121,6 +1048,16 @@ public class Game {
           1
         );
       }
+    }
+    
+    if (LocUtils.inLive(loc)) {
+      CoreUtils.setTickOut(() -> PlayerUtils.teleportToRestArea(pl));
+      
+      DTC.boardsManager.refresh(pl);
+      PlayerUtils.scheduleRespawn(pl);
+    }
+    else {
+      CoreUtils.setTickOut(() -> PlayerUtils.respawn(pl));
     }
   }
   
@@ -1200,7 +1137,7 @@ public class Game {
             .equals(Material.KNOWLEDGE_BOOK)
       ) ev.setCancelled(true);
       
-      if (!data.alive && !LocUtils.inLobby(pl)) {
+      if (!data.alive && !LocUtils.inLobby(pl) && !LocUtils.inArenaWorld(pl)) {
         if (!PlayerUtils.shouldHandle(pl)) return;
         
         pl.sendActionBar(TextUtils.$("game.banned.use.time"));
@@ -1209,7 +1146,7 @@ public class Game {
       }
       
       if (
-        LocUtils.inLive(pl) &&
+        (LocUtils.inLive(pl) || LocUtils.inArena(pl)) &&
           ev.getHand() == EquipmentSlot.HAND &&
           item != null &&
           item.hasItemMeta() &&
@@ -1377,6 +1314,29 @@ public class Game {
       return;
     }
     
+    if (LocUtils.inArenaWorld(pl)) {
+      if (
+        arena.itemGiver != null &&
+          arena.itemGiver.isSameBlockAs(Pos.of(block))
+      ) {
+        DTC.guiManager.openItemGiver(pl);
+        ev.setCancelled(true);
+      }
+      
+      if (
+        !LocUtils.inArena(pl) &&
+          PlayerUtils.shouldHandle(pl)
+      ) {
+        if (PlayerUtils.checkUsingBlock(pl, block)) {
+          pl.sendActionBar(
+            TextUtils.$("game.banned.use.lobby")
+          );
+        }
+        ev.setCancelled(true);
+      }
+      return;
+    }
+    
     if (!PlayerUtils.shouldHandle(pl)) return;
     
     if (checkSpectatorAction(pl)) {
@@ -1489,11 +1449,10 @@ public class Game {
   
   public void handleInteractEntity(PlayerInteractEntityEvent ev) {
     Player pl = ev.getPlayer();
-    PlayerData data = getPlayerData(pl);
     
     if (!PlayerUtils.shouldHandle(pl)) return;
     
-    if (!LocUtils.inLive(pl)) {
+    if (LocUtils.inLobby(pl)) {
       pl.sendActionBar(TextUtils.$("game.banned.use.lobby"));
       ev.setCancelled(true);
       return;
@@ -1520,7 +1479,7 @@ public class Game {
     Location blockLoc = block.getLocation();
     if (map.core == null) return;
     
-    if (!LocUtils.inLive(blockLoc)) {
+    if (!LocUtils.inLive(blockLoc) && !LocUtils.inArena(blockLoc)) {
       pl.sendActionBar(TextUtils.$("game.banned.place.lobby"));
       ev.setCancelled(true);
       return;
@@ -1540,6 +1499,10 @@ public class Game {
       pl.sendActionBar(TextUtils.$("game.banned.place.obsidian"));
       ev.setCancelled(true);
       return;
+    }
+    
+    if (LocUtils.inArena(blockLoc)) {
+      DTC.arenaManager.addPollution();
     }
   }
   
@@ -1804,23 +1767,8 @@ public class Game {
     );
   }
   
-  public void handleCoreAttack(Player pl, Block block) {
-    pl.damageItemStack(EquipmentSlot.HAND, 1);
-    pl.setExhaustion(pl.getExhaustion() + 0.2f);
-    
-    BiConsumer<PotionEffectType, Integer> effector = (type, level) -> {
-      PlayerUtils.addEffect(
-        pl,
-        type,
-        10 * 20,
-        level
-      );
-    };
-    
-    effector.accept(PotionEffectType.GLOWING, 1);
-    effector.accept(PotionEffectType.SLOWNESS, 1);
-    effector.accept(PotionEffectType.MINING_FATIGUE, 1);
-    effector.accept(PotionEffectType.WEAKNESS, 1);
+  public void handleCoreAttack(Player pl) {
+    PlayerUtils.applyCoreAttackEffect(pl);
     
     PlayerData data = getPlayerData(pl);
     
@@ -1939,6 +1887,7 @@ public class Game {
     Player pl = ev.getPlayer();
     PlayerData data = getPlayerData(pl);
     Block block = ev.getBlock();
+    Location loc = block.getLocation();
     
     if (!PlayerUtils.shouldHandle(pl)) return;
     
@@ -1947,7 +1896,10 @@ public class Game {
       blockBelow.setType(Material.AIR);
     }
     
-    if (!LocUtils.inLive(pl)) {
+    if (
+      !LocUtils.inLive(loc) &&
+        !LocUtils.inArena(loc)
+    ) {
       pl.sendActionBar(TextUtils.$("game.banned.break.lobby"));
       ev.setCancelled(true);
       return;
@@ -1959,16 +1911,20 @@ public class Game {
       return;
     }
     
-    if (nearRest(block.getLocation())) {
-      ev.getPlayer().sendActionBar(TextUtils.$("game.banned.break.rest-area"));
-      ev.setCancelled(true);
-      return;
-    }
-    
-    if (!data.alive) {
-      pl.sendActionBar(TextUtils.$("game.banned.break.time"));
-      ev.setCancelled(true);
-      return;
+    if (LocUtils.inLive(loc)) {
+      if (nearRest(loc)) {
+        ev.getPlayer().sendActionBar(
+          TextUtils.$("game.banned.break.rest-area")
+        );
+        ev.setCancelled(true);
+        return;
+      }
+      
+      if (!data.alive) {
+        pl.sendActionBar(TextUtils.$("game.banned.break.time"));
+        ev.setCancelled(true);
+        return;
+      }
     }
     
     if (block.getType().equals(Material.NETHERITE_BLOCK)) {
@@ -1994,24 +1950,26 @@ public class Game {
       );
     }
     
+    Predicate<Collection<Pos>> woodChecker = (list) -> list.stream().anyMatch(
+      p -> p.isSameBlockAs(Pos.of(block)) ||
+        LocUtils.flip(p).isSameBlockAs(Pos.of(block))
+    );
+    
     if (
-      map.woods.stream().anyMatch(
-        loc -> LocUtils.isSameBlock(
-          LocUtils.live(loc),
-          block.getLocation()
-        ) ||
-          LocUtils.isSameBlock(
-            LocUtils.live(LocUtils.flip(loc)),
-            block.getLocation()
-          )
-      )
+      (LocUtils.inLive(loc) && woodChecker.test(map.woods)) ||
+        (LocUtils.inArena(loc) &&
+          woodChecker.test(
+            arena.woods.stream()
+              .map(p -> DTC.arenaManager.sourceToDestin(p))
+              .toList()
+          ))
     ) {
       pl.damageItemStack(EquipmentSlot.HAND, 1);
       pl.setExhaustion(pl.getExhaustion() + 0.05f);
       
       PlayerUtils.give(
         pl,
-        ev.getBlock().getType(),
+        block.getType(),
         CoreUtils.applyFortune(
           pl.getInventory().getItemInMainHand()
             .getEnchantmentLevel(Enchantment.FORTUNE)
@@ -2030,34 +1988,46 @@ public class Game {
       return;
     }
     
-    //    if (block.getState() instanceof InventoryHolder && !LocationUtils.canAccess(pl, block)) {
-    //      pl.sendActionBar(TextUtils.$("game.banned.break.enemy-container"));
-    //      getPlayerData(pl).addRespawnTime(10);
-    //      DestroyTheCore.boardsManager.refresh(pl);
-    //      return;
-    //    }
+    if (
+      block.getState() instanceof InventoryHolder &&
+        !LocUtils.canAccess(pl, block)
+    ) {
+      pl.sendActionBar(TextUtils.$("game.banned.break.enemy-container"));
+      PlayerUtils.addEffect(
+        pl,
+        PotionEffectType.GLOWING,
+        5 * 10,
+        1,
+        false,
+        false
+      );
+      return;
+    }
     
-    if (map.core != null && data.side != Side.SPECTATOR) {
-      if (
-        LocUtils.isSameBlock(
-          block.getLocation(),
-          LocUtils.live(LocUtils.selfSide(map.core, pl))
-        )
-      ) {
+    if (
+      LocUtils.inArena(loc) &&
+        arena.core != null &&
+        Pos.of(block).isSameBlockAs(DTC.arenaManager.sourceToDestin(arena.core))
+    ) {
+      DTC.arenaManager.handleCoreAttack(pl);
+      ev.setCancelled(true);
+      return;
+    }
+    
+    if (
+      LocUtils.inLive(loc) && map.core != null && data.side != Side.SPECTATOR
+    ) {
+      if (Pos.of(block).isSameBlockAs(LocUtils.selfSide(map.core, pl))) {
         pl.sendActionBar(TextUtils.$("game.banned.break.own-core"));
         ev.setCancelled(true);
         return;
       }
-      if (
-        LocUtils.isSameBlock(
-          block.getLocation(),
-          LocUtils.live(LocUtils.enemySide(map.core, pl))
-        )
-      ) {
+      
+      if (Pos.of(block).isSameBlockAs(LocUtils.enemySide(map.core, pl))) {
         ev.setCancelled(true);
         if (!isPlaying) return;
         
-        handleCoreAttack(pl, block);
+        handleCoreAttack(pl);
         return;
       }
     }
@@ -2069,9 +2039,13 @@ public class Game {
     if (dropSelf.contains(block.getType())) {
       ev.setDropItems(false);
       block.getWorld().dropItemNaturally(
-        LocUtils.toBlockCenter(block.getLocation()),
+        LocUtils.toBlockCenter(loc),
         new ItemStack(block.getType())
       );
+    }
+    
+    if (LocUtils.inArena(loc)) {
+      DTC.arenaManager.addPollution();
     }
   }
   
@@ -2131,35 +2105,52 @@ public class Game {
   }
   
   public boolean unmovable(Block block) {
-    for (
-      Pos rest : new Pos[]{
-        map.restArea,
-        LocUtils.flip(
-          map.restArea
-        )
-      }
-    ) {
-      if (LocUtils.centerNear(Pos.of(block), rest, 6)) {
-        return true;
-      }
+    if (block.getType() == Material.NETHERITE_BLOCK) {
+      return true;
     }
     
-    Pos pos = Pos.of(block);
+    Location loc = block.getLocation();
+    Pos pos = Pos.of(loc);
     
     Predicate<Pos> checker = p -> p != null &&
       (p.isSameBlockAs(pos) ||
         LocUtils
           .flip(p).isSameBlockAs(pos));
     
-    Predicate<Set<Pos>> listChecker = set -> set != null &&
+    Predicate<Collection<Pos>> listChecker = set -> set != null &&
       set.stream()
         .anyMatch(checker);
     
-    return checker.test(map.core) ||
-      listChecker.test(map.woods) ||
-      listChecker
-        .test(map.ores) ||
-      listChecker.test(map.diamonds);
+    if (LocUtils.inLive(loc)) {
+      for (
+        Pos rest : new Pos[]{
+          map.restArea,
+          LocUtils.flip(
+            map.restArea
+          )
+        }
+      ) {
+        if (LocUtils.centerNear(Pos.of(block), rest, 6)) {
+          return true;
+        }
+      }
+      
+      return checker.test(map.core) ||
+        listChecker.test(map.woods) ||
+        listChecker.test(map.ores) ||
+        listChecker.test(map.diamonds);
+    }
+    else if (LocUtils.inArena(loc)) {
+      return checker.test(DTC.arenaManager.sourceToDestin(arena.core)) ||
+        listChecker.test(
+          arena.woods.stream()
+            .map(DTC.arenaManager::sourceToDestin)
+            .toList()
+        ) ||
+        Constants.ores.containsKey(block.getType());
+    }
+    
+    return true;
   }
   
   public boolean anyUnmovable(List<Block> blocks) {
@@ -2795,54 +2786,7 @@ public class Game {
     }
   }
   
-  Map<Shop, Pos> shopPos = new HashMap<>();
-  
-  public void scheduleShopVillagers() {
-    shopPos.clear();
-    
-    for (Pos pos : map.shops) {
-      Location redLoc = LocUtils.live(pos.spawnPoint());
-      
-      offsetLoop: for (
-        Vector offset : new Vector[]{
-          new Vector(0, -2, 0),
-          new Vector(1, 0, 0),
-          new Vector(-1, 0, 0),
-          new Vector(0, 0, 1),
-          new Vector(0, 0, -1)
-        }
-      ) {
-        for (Shop shop : shops) {
-          if (shop.blockType != redLoc.clone().add(offset).getBlock().getType())
-            continue;
-          
-          shopPos.put(shop, pos);
-          break offsetLoop;
-        }
-      }
-    }
-  }
-  
-  public void summonShopVillagers() {
-    for (Map.Entry<Shop, Pos> entry : shopPos.entrySet()) {
-      for (Side side : Game.bothSide) {
-        Location loc = LocUtils.live(
-          LocUtils.selfSide(entry.getValue(), side).spawnPoint()
-        );
-        
-        ParticleUtils.cloud(loc);
-        
-        loc.setY(loc.getBlockY());
-        
-        villagers.add(
-          new VillagerData(
-            loc,
-            entry.getKey().summonVillager(loc, side)
-          )
-        );
-      }
-    }
-  }
+  public Map<ShopsManager.Shop, Pos> shopPos = new HashMap<>();
   
   public void scheduleStart() {
     startingTask = new BukkitRunnable() {
@@ -2977,12 +2921,17 @@ public class Game {
     phaseTimer = 10 * 60 * 20;
     truceTimer = 0;
     
+    DTC.worldsManager.closeArena();
+    
     refreshScoreboardSlots();
     
     setBothCoreMaterial(Material.BEDROCK);
     setDiamonds(Material.BEDROCK);
     
-    scheduleShopVillagers();
+    shopPos = DTC.shopsManager.scheduleShopVillagers(
+      map.shops,
+      DTC.worldsManager.live
+    );
     
     DTC.ticksManager.ticksCount = 0;
     
@@ -3082,7 +3031,7 @@ public class Game {
     
     if (phase.equals(Phase.CoreProtected.next)) {
       setBothCoreMaterial(Material.END_STONE);
-      summonShopVillagers();
+      villagers = DTC.shopsManager.summonShopVillagers(shopPos);
     }
     
     if (phase.equals(Phase.MissionsStarted)) {
@@ -3126,6 +3075,8 @@ public class Game {
   
   public void stop() {
     isPlaying = false;
+    
+    DTC.worldsManager.openArena();
     
     DTC.missionsManager.stop();
     
@@ -3179,8 +3130,10 @@ public class Game {
       PlayerUtils.backToLobby(p);
       
       if (PlayerUtils.shouldHandle(p)) {
-        p.getInventory().clear();
+        PlayerInventory inv = p.getInventory();
+        inv.clear();
         PlayerUtils.giveLobbyItems(p);
+        inv.setHeldItemSlot(4);
       }
     }
     
@@ -3225,51 +3178,11 @@ public class Game {
     stop();
   }
   
-  static public class TopThree {
-    int v1 = Integer.MIN_VALUE;
-    int v2 = Integer.MIN_VALUE;
-    int v3 = Integer.MIN_VALUE;
-    
-    List<Player> p1 = new ArrayList<>();
-    List<Player> p2 = new ArrayList<>();
-    List<Player> p3 = new ArrayList<>();
-    
-    public void add(Player p, int v) {
-      if (v >= v1) {
-        if (v > v1) {
-          v3 = v2;
-          p3 = p2;
-          
-          v2 = v1;
-          p2 = p1;
-          
-          v1 = v;
-          p1 = new ArrayList<>();
-        }
-        p1.add(p);
-      }
-      else if (v >= v2) {
-        if (v > v2) {
-          v3 = v2;
-          p3 = p2;
-          
-          v2 = v;
-          p2 = new ArrayList<>();
-        }
-        p2.add(p);
-      }
-      else if (v >= v3) {
-        if (v > v3) {
-          v3 = v;
-          p3 = new ArrayList<>();
-        }
-        p3.add(p);
-      }
-    }
+  static public class CreditsTopThree extends TopThree {
     
     String name;
     
-    public TopThree(String name) {
+    public CreditsTopThree(String name) {
       this.name = name;
     }
     
@@ -3285,9 +3198,8 @@ public class Game {
               "players",
               Component.join(
                 JoinConfiguration.separator(Component.text(", ")),
-                tops.stream().map(PlayerUtils::getName).toList().toArray(
-                  new Component[0]
-                )
+                tops.stream().map(PlayerUtils::getName)
+                  .toList().toArray(new Component[0])
               )
             ),
             Placeholder.component("count", Component.text(value))
@@ -3308,11 +3220,10 @@ public class Game {
   }
   
   public void showCredits() {
-    TopThree topAttackers = new TopThree("top-attackers"),
-      topKillers = new TopThree("top-killers"),
-      topDyers = new TopThree(
-        "top-dyers"
-      ), topMiners = new TopThree("top-miners");
+    CreditsTopThree topAttackers = new CreditsTopThree("top-attackers");
+    CreditsTopThree topKillers = new CreditsTopThree("top-killers");
+    CreditsTopThree topDyers = new CreditsTopThree("top-dyers");
+    CreditsTopThree topMiners = new CreditsTopThree("top-miners");
     
     for (Player p : Bukkit.getOnlinePlayers()) {
       PlayerData data = getPlayerData(p);
@@ -3425,9 +3336,38 @@ public class Game {
   public int rrtDuration = PlayerData.rrtDuration;
   
   public void onTick() {
+    for (Player p : PlayerUtils.allGaming()) {
+      getPlayerData(p).role.onTick(p);
+    }
+    
     if (DTC.ticksManager.isSeconds()) {
       for (Player p : Bukkit.getOnlinePlayers()) {
         enforcePingScore(p);
+      }
+    }
+    
+    if (DTC.ticksManager.isUpdateTick()) {
+      for (Player p : DTC.worldsManager.arena.getPlayers()) {
+        if (!PlayerUtils.shouldHandle(p)) continue;
+        
+        PlayerData d = getPlayerData(p);
+        
+        if (p.getLocation().getBlock().getType() == Material.NETHER_PORTAL) {
+          d.alive = false;
+          PlayerUtils.backToLobby(p);
+          
+          PlayerInventory inv = p.getInventory();
+          inv.clear();
+          PlayerUtils.giveLobbyItems(p);
+          inv.setHeldItemSlot(4);
+          
+          p.setCooldown(
+            DTC.itemsManager.gens.get(
+              ItemsManager.ItemKey.ARENA_ENTRY
+            ).iconType,
+            5 * 20
+          );
+        }
       }
     }
     
@@ -3435,8 +3375,7 @@ public class Game {
       if (
         PlayerUtils.wearingLeather(p) &&
           p.getFreezeTicks() > 140 &&
-          p
-            .getFreezeTicks() % 20 == 1
+          p.getFreezeTicks() % 20 == 1
       ) {
         CoreUtils.log("Trying to damage freeze through leather!");
         p.setHealth(Math.max(0, p.getHealth() - 1));
@@ -3457,7 +3396,7 @@ public class Game {
       if (!ro.active) roit.remove();
     }
     
-    updateVillagers();
+    DTC.shopsManager.updateVillagers(villagers);
     
     if (!isPlaying || paused) return;
     
@@ -3467,6 +3406,12 @@ public class Game {
     }
     
     phaseTimer--;
+    
+    if (phaseTimer <= 12000 / 50) {
+      DTC.worldsManager.live.setTime(
+        DTC.worldsManager.live.getTime() + 50
+      );
+    }
     
     if (isInTruce()) {
       truceTimer--;
@@ -3636,10 +3581,6 @@ public class Game {
       for (Player p : DTC.worldsManager.live.getPlayers()) {
         PlayerUtils.rrt(p, rrtDuration);
       }
-    }
-    
-    for (Player p : PlayerUtils.allGaming()) {
-      getPlayerData(p).role.onTick(p);
     }
   }
   

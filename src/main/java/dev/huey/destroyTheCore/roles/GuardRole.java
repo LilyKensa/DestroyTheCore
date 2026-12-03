@@ -115,16 +115,23 @@ public class GuardRole extends Role {
       )
     );
     
-    if (DTC.game.map.core == null) return;
+    if (
+      (LocUtils.inLive(pl) &&
+        DTC.game.map.core == null) ||
+        (LocUtils.inArena(pl) &&
+          DTC.game.arena.core == null)
+    ) return;
     
     boolean found = false;
     for (Player e : PlayerUtils.getEnemies(pl)) {
-      if (!LocUtils.inLive(e)) continue;
+      if (!LocUtils.isSameWorld(e, pl)) continue;
       
       if (
         LocUtils.near(
           Pos.of(e),
-          LocUtils.selfSide(DTC.game.map.core, pl).center(),
+          (LocUtils.inArena(e)
+            ? DTC.arenaManager.sourceToDestin(DTC.game.arena.core)
+            : LocUtils.selfSide(DTC.game.map.core, pl)).center(),
           15
         )
       ) {

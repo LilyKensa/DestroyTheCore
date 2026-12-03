@@ -115,6 +115,8 @@ public class ItemsManager {
     COSMETICS_ENTRY,
     PREVIEW_MAP_ENTRY,
     RETURN_TO_LOBBY,
+    GAME_MENU,
+    ARENA_ENTRY,
     // Roles
     GOLD_DIGGER_CHESTPLATE,
     RANGER_HELMET,
@@ -218,6 +220,8 @@ public class ItemsManager {
       new CosmeticsEntryGen(),
       new PreviewMapEntryGen(),
       new ReturnToLobbyGen(),
+      new GameMenuGen(),
+      new ArenaEntryGen(),
       // Roles
       new GoldDiggerChestplateGen(),
       new RangerHelmetGen(),

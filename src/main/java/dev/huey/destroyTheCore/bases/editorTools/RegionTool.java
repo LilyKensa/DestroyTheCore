@@ -11,7 +11,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
-public class RegionTool extends EditorTool {
+public abstract class RegionTool extends EditorTool {
   Pos first, second;
   Region region;
   Color firstColor, secondColor;
@@ -34,13 +34,10 @@ public class RegionTool extends EditorTool {
   }
   
   /** @implNote Required - To load the current region */
-  public Region getRegion() {
-    return null;
-  }
+  abstract public Region getRegion();
   
   /** @implNote Required - To update the current region */
-  public void setRegion(Region region) {
-  }
+  abstract public void setRegion(Region region);
   
   @Override
   public void onParticleTick(Player pl) {
