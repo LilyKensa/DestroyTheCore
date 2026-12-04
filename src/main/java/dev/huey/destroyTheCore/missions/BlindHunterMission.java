@@ -221,6 +221,7 @@ public class BlindHunterMission extends Mission implements Listener {
     if (!(ev.getEntity() instanceof Player pl)) return;
     
     Location loc = ev.getLocation();
+    if (!LocUtils.near(loc, hunter.getLocation(), detectRadius)) return;
     
     spawnVibrationParticle(loc, hunter, shootDelay);
     
@@ -228,9 +229,7 @@ public class BlindHunterMission extends Mission implements Listener {
     
     GameEvent gev = ev.getEvent();
     if (pl.isSneaking() && isMovementEvent(gev)) return;
-    
-    if (!LocUtils.near(loc, hunter.getLocation(), detectRadius)) return;
-    
+
     addCooldown();
     
     hunter.getWorld().playSound(
