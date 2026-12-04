@@ -8,6 +8,7 @@ import dev.huey.destroyTheCore.managers.ItemsManager;
 import dev.huey.destroyTheCore.managers.RolesManager;
 import dev.huey.destroyTheCore.records.PlayerData;
 import dev.huey.destroyTheCore.records.SideData;
+import dev.huey.destroyTheCore.utils.LocUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import dev.huey.destroyTheCore.utils.RandomUtils;
 import dev.huey.destroyTheCore.utils.TextUtils;
@@ -212,11 +213,13 @@ public class WitchcraftGen extends UsableItemGen {
         );
       }
       case 6 -> {
-        SideData sd = DTC.game.getSideData(oppSide);
-        sd.banOres(60 * 20);
-        
-        DTC.game.noOresBars.show(oppSide);
-        DTC.game.banOres(oppSide, sd.noOresTicks);
+        if (!LocUtils.inArenaWorld(pl)) {
+          SideData sd = DTC.game.getSideData(oppSide);
+          sd.banOres(60 * 20);
+          
+          DTC.game.noOresBars.show(oppSide);
+          DTC.game.banOres(oppSide, sd.noOresTicks);
+        }
         
         announce(
           TextUtils.$(
@@ -256,10 +259,11 @@ public class WitchcraftGen extends UsableItemGen {
         );
       }
       case 8 -> {
-        DTC.game.getSideData(
-          oppSide
-        ).directAttackCore();
-        DTC.game.checkWinner();
+        if (!LocUtils.inArenaWorld(pl)) {
+          DTC.game.getSideData(oppSide)
+            .directAttackCore();
+          DTC.game.checkWinner();
+        }
         
         announce(
           TextUtils.$(
@@ -272,9 +276,12 @@ public class WitchcraftGen extends UsableItemGen {
         );
       }
       case 9 -> {
-        for (int i = 0; i < 3; ++i) DTC.game.getSideData(
-          oppSide
-        ).directAttackCore();
+        if (!LocUtils.inArenaWorld(pl)) {
+          for (int i = 0; i < 3; ++i) {
+            DTC.game.getSideData(oppSide)
+              .directAttackCore();
+          }
+        }
         
         announce(
           TextUtils.$(

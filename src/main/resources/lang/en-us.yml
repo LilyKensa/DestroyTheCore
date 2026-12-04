@@ -299,6 +299,20 @@ gui:
     desert: "Desert"
     savanna: "Savanna"
     swamp: "Swamp"
+  inv-full: "<red>Your inventory is full!</red>"
+  enchanter:
+    empty: "<red>Please hold the item to enchant!</red>"
+    invalid: "<red>This item cannot be enchanted!</red>"
+    level:
+      none: "None"
+      current: "Current level: <level>"
+      selected: "Current"
+      prompt: "Click to set to level <level>"
+    click-to-remove: "<red>Click to remove</red>"
+    click-to-take: "<green>Click to take the item<green>"
+    titles:
+      clear: "<red>Remove All</red>"
+      max: "<aqua>Apply All Positive</aqua>"
 
 board:
   title: "<green>Des</green><red>troy</red><white>The</white><yellow>Core</yellow>"

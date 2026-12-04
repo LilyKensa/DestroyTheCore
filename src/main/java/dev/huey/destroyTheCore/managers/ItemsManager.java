@@ -25,6 +25,7 @@ import dev.huey.destroyTheCore.items.weapons.*;
 import dev.huey.destroyTheCore.records.PlayerData;
 import dev.huey.destroyTheCore.utils.CoreUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -167,8 +168,8 @@ public class ItemsManager {
       new DivingHelmetGen(),
       // Weapons
       new TridentGen(),
-      new SwordGen(),
-      new AxeGen(),
+      // new SwordGen(),
+      // new AxeGen(),
       new StarterSwordGen(),
       new KbStickGen(),
       // Assists
@@ -237,7 +238,14 @@ public class ItemsManager {
       new IllusionistChestplateGen(),
       new IllusionistLeggingsGen(),
       new IllusionistBootsGen()
-    ).collect(Collectors.toMap(gen -> gen.id, ci -> ci));
+    ).collect(
+      Collectors.toMap(
+        gen -> gen.id,
+        gen -> gen,
+        (old, neo) -> neo,
+        LinkedHashMap::new
+      )
+    );
     
     usableGens = filterGens(UsableItemGen.class);
     assistGens = filterGens(AssistItemGen.class);

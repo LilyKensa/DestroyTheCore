@@ -4,6 +4,7 @@ import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
 import dev.huey.destroyTheCore.managers.ItemsManager;
 import dev.huey.destroyTheCore.records.PlayerData;
+import dev.huey.destroyTheCore.utils.LocUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.List;
@@ -25,6 +26,8 @@ public class RespawnTeammatesGen extends UsableItemGen {
     PlayerData data = DTC.game.getPlayerData(pl);
     
     for (Player p : Bukkit.getOnlinePlayers()) {
+      if (LocUtils.inArena(pl) && !LocUtils.inArena(p)) continue;
+      
       PlayerData d = DTC.game.getPlayerData(p);
       if (!d.side.equals(data.side)) continue;
       
@@ -37,6 +40,8 @@ public class RespawnTeammatesGen extends UsableItemGen {
         120 * 20,
         5
       );
+      
+      data.addExtraExp(25);
     }
     
     PlayerUtils.broadcast(
@@ -48,7 +53,5 @@ public class RespawnTeammatesGen extends UsableItemGen {
         )
       )
     );
-    
-    DTC.game.getPlayerData(pl).addExtraExp(25);
   }
 }

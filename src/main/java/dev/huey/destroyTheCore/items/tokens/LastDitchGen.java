@@ -1,10 +1,12 @@
 package dev.huey.destroyTheCore.items.tokens;
 
 import dev.huey.destroyTheCore.DTC;
+import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
 import dev.huey.destroyTheCore.managers.ItemsManager;
 import dev.huey.destroyTheCore.records.PlayerData;
 import dev.huey.destroyTheCore.records.SideData;
+import dev.huey.destroyTheCore.utils.LocUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.List;
@@ -23,6 +25,8 @@ public class LastDitchGen extends UsableItemGen {
   
   @Override
   public boolean canUse(Player pl) {
+    if (LocUtils.inArenaWorld(pl)) return true;
+    
     PlayerData data = DTC.game.getPlayerData(pl);
     SideData self = DTC.game.getSideData(data.side),
       enemy = DTC.game.getSideData(data.side.opposite());
@@ -38,13 +42,17 @@ public class LastDitchGen extends UsableItemGen {
   @Override
   public void use(Player pl, Block block) {
     PlayerData data = DTC.game.getPlayerData(pl);
-    SideData enemy = DTC.game.getSideData(data.side.opposite());
-    
-    enemy.addExtraDamage(
-      SideData.ExtraDamage.Reason.LAST_DITCH,
-      null,
-      120 * 20
-    );
+    if (!LocUtils.inArenaWorld(pl) && data.side != Game.Side.SPECTATOR) {
+      SideData enemy = DTC.game.getSideData(data.side.opposite());
+      
+      enemy.addExtraDamage(
+        SideData.ExtraDamage.Reason.LAST_DITCH,
+        null,
+        120 * 20
+      );
+      
+      data.addExtraExp(25);
+    }
     
     for (Player p : PlayerUtils.getTeammates(data.side)) {
       PlayerUtils.fullyHeal(p);
@@ -72,7 +80,5 @@ public class LastDitchGen extends UsableItemGen {
         )
       )
     );
-    
-    DTC.game.getPlayerData(pl).addExtraExp(25);
   }
 }

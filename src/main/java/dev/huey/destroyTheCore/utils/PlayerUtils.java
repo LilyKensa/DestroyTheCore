@@ -684,7 +684,9 @@ public class PlayerUtils {
     );
     data.extraSkillReload = 0;
     
-    DTC.inventoriesManager.restore(pl);
+    if (LocUtils.inLive(pl)) {
+      DTC.inventoriesManager.restore(pl);
+    }
     CoreUtils.setTickOut(() -> {
       giveEssentials(pl);
       pl.getInventory().setHeldItemSlot(0);

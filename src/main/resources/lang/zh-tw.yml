@@ -339,6 +339,20 @@ gui:
     desert: "沙漠"
     savanna: "莽原"
     swamp: "沼澤"
+  inv-full: "<red>你的背包已經滿了!</red>"
+  enchanter:
+    empty: "<red>請將要調整附魔的物品拿在手上!</red>"
+    invalid: "<red>此物品不能附魔!</red>"
+    level:
+      none: "無"
+      current: "目前是 <level> 等"
+      selected: "目前等級"
+      prompt: "點擊以設定成 <level> 等"
+    click-to-remove: "<red>點擊以移除</red>"
+    click-to-take: "<green>點擊以拿取物品<green>"
+    titles:
+      clear: "<red>移除全部附魔</red>"
+      max: "<aqua>附加全部正面附魔</aqua>"
 
 board:
   title: "<green>殲</green><red>滅</red><white>攻城</white><yellow>戰</yellow>"
@@ -365,7 +379,7 @@ board:
     third: "| <red>第 3 名</red> - <players> - <aqua><count></aqua>"
 
 command:
-  not-found: "沒有這種指令!"
+  not-found: "<red>沒有這種指令!</red>"
 
 world:
   deleting-live: "<aqua>正在刪除世界...</aqua>"

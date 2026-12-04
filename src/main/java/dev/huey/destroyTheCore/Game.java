@@ -893,7 +893,9 @@ public class Game {
     DTC.inventoriesManager.applyVanishingCurse(pl);
     DTC.inventoriesManager.dropSome(pl, nextPlayerDropAll ? 1 : 0.1);
     DTC.inventoriesManager.dropXp(pl);
-    DTC.inventoriesManager.store(pl);
+    if (LocUtils.inLive(pl)) {
+      DTC.inventoriesManager.store(pl);
+    }
     
     nextPlayerDropAll = false;
     
@@ -952,7 +954,7 @@ public class Game {
       
       BiConsumer<PotionEffectType, Integer> effector = (type, level) -> {
         PlayerUtils.addEffect(
-          pl,
+          killer,
           type,
           Math.min(5 + (killerData.respawnTime / 10), 11) * 20,
           level
@@ -1317,9 +1319,16 @@ public class Game {
     if (LocUtils.inArenaWorld(pl)) {
       if (
         arena.itemGiver != null &&
-          arena.itemGiver.isSameBlockAs(Pos.of(block))
+          Pos.of(block).isSameBlockAs(arena.itemGiver)
       ) {
         DTC.guiManager.openItemGiver(pl);
+        ev.setCancelled(true);
+      }
+      if (
+        arena.itemEnchanter != null &&
+          Pos.of(block).isSameBlockAs(arena.itemEnchanter)
+      ) {
+        DTC.guiManager.openItemEnchanter(pl);
         ev.setCancelled(true);
       }
       

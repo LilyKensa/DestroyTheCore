@@ -16,6 +16,7 @@ public class RoleSelectorGen extends UsableItemGen {
   public RoleSelectorGen() {
     super(ItemsManager.ItemKey.ROLE_SELECTOR, Material.NETHER_STAR);
     setBound();
+    setTrash();
   }
   
   @Override

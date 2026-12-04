@@ -16,6 +16,8 @@ public class ArenaEntryGen extends UsableItemGen {
   
   public ArenaEntryGen() {
     super(ItemsManager.ItemKey.ARENA_ENTRY, Material.STONE_AXE);
+    setBound();
+    setTrash();
   }
   
   @Override

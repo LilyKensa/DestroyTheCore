@@ -2,20 +2,29 @@ package dev.huey.destroyTheCore.managers;
 
 import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.Game;
+import dev.huey.destroyTheCore.bases.ItemGen;
+import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
 import dev.huey.destroyTheCore.helpers.TopThree;
 import dev.huey.destroyTheCore.records.Pos;
 import dev.huey.destroyTheCore.records.Region;
 import dev.huey.destroyTheCore.utils.CoreUtils;
 import dev.huey.destroyTheCore.utils.ParticleUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
+import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.*;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+import xyz.xenondevs.invui.item.BoundItem;
+import xyz.xenondevs.invui.item.Item;
+import xyz.xenondevs.invui.window.Window;
 
 public class ArenaManager {
   
@@ -38,9 +47,113 @@ public class ArenaManager {
     return world() != null && source() != null && destin() != null;
   }
   
+  static public Item createItemGiver(ItemStack stack) {
+    return BoundItem.pagedBuilder()
+      .setItemProvider(stack)
+      .addClickHandler((item, gui, click) -> {
+        if (click.clickType() == ClickType.DOUBLE_CLICK) return;
+        
+        Player pl = click.player();
+        
+        Map<Integer, ItemStack> leftover = pl.getInventory().addItem(stack);
+        
+        if (!leftover.isEmpty()) {
+          gui.getWindows().forEach(Window::close);
+          PlayerUtils.prefixedSend(pl, TextUtils.$("gui.inv-full"));
+        }
+        
+        pl.playSound(
+          pl,
+          Sound.BLOCK_NOTE_BLOCK_PLING,
+          1,
+          2
+        );
+      })
+      .build();
+  }
+  
+  static public Item createItemGiver(Material type, int count) {
+    return createItemGiver(new ItemStack(type, count));
+  }
+  
+  static public Item createItemGiver(Material type) {
+    return createItemGiver(type, 1);
+  }
+  
+  static public Item createItemGiver(ItemGen gen, int count) {
+    return createItemGiver(gen.getItem(count));
+  }
+  
+  static public Item createItemGiver(ItemGen gen) {
+    return createItemGiver(gen, 1);
+  }
+  
+  static public List<Item> getItemGivers() {
+    List<Item> list = new ArrayList<>(
+      List.of(
+        createItemGiver(Material.COAL, 16),
+        createItemGiver(Material.COPPER_INGOT, 16),
+        createItemGiver(Material.IRON_INGOT, 16),
+        createItemGiver(Material.GOLD_INGOT, 16),
+        createItemGiver(Material.EMERALD, 16),
+        createItemGiver(Material.REDSTONE, 16),
+        createItemGiver(Material.LAPIS_LAZULI, 16),
+        createItemGiver(Material.DIAMOND, 16),
+        createItemGiver(Material.DIRT, 16),
+        createItemGiver(Material.OAK_PLANKS, 16),
+        createItemGiver(Material.COBBLESTONE, 16),
+        createItemGiver(Material.ANCIENT_DEBRIS),
+        createItemGiver(Material.SPONGE),
+        createItemGiver(Material.IRON_HELMET),
+        createItemGiver(Material.IRON_CHESTPLATE),
+        createItemGiver(Material.IRON_LEGGINGS),
+        createItemGiver(Material.IRON_BOOTS),
+        createItemGiver(Material.IRON_SWORD),
+        createItemGiver(Material.IRON_AXE),
+        createItemGiver(Material.IRON_PICKAXE),
+        createItemGiver(Material.IRON_SHOVEL),
+        createItemGiver(Material.IRON_HOE),
+        createItemGiver(Material.SHIELD),
+        createItemGiver(Material.BOW),
+        createItemGiver(Material.ARROW, 16),
+        createItemGiver(Material.NETHERITE_SWORD),
+        createItemGiver(Material.NETHERITE_AXE),
+        createItemGiver(Material.TNT),
+        createItemGiver(Material.TOTEM_OF_UNDYING),
+        createItemGiver(Material.WATER_BUCKET),
+        createItemGiver(Material.PUFFERFISH_BUCKET),
+        createItemGiver(Material.LAVA_BUCKET),
+        createItemGiver(Material.CARROT, 16),
+        createItemGiver(Material.BAKED_POTATO, 16),
+        createItemGiver(Material.PUMPKIN_PIE, 16),
+        createItemGiver(Material.COOKED_BEEF, 16),
+        createItemGiver(Material.GOLDEN_CARROT, 16),
+        createItemGiver(Material.CAKE),
+        createItemGiver(Material.GOLDEN_APPLE, 8),
+        createItemGiver(Material.ENCHANTED_GOLDEN_APPLE, 8),
+        createItemGiver(Material.EXPERIENCE_BOTTLE, 16),
+        createItemGiver(Material.FIREWORK_ROCKET, 8),
+        createItemGiver(Material.COBWEB, 8),
+        createItemGiver(Material.BONE_MEAL, 8),
+        createItemGiver(Material.VEX_SPAWN_EGG, 8)
+      )
+    );
+    
+    for (ItemGen gen : DTC.itemsManager.gens.values()) {
+      if (gen.isTrash()) continue;
+      if (gen instanceof UsableItemGen ugen && ugen.isInstantUse()) continue;
+      
+      list.add(createItemGiver(gen));
+    }
+    
+    return list;
+  }
+  
   int autoRefreshTime = 0;
   
   public void init() {
+    
+    
     refresh(true);
   }
   
@@ -214,6 +327,8 @@ public class ArenaManager {
   }
   
   public void addPollution() {
+    if (refreshing) return;
+    
     autoRefreshTime += autoRefreshTimePerPollution;
     
     for (Player p : world().getPlayers()) {

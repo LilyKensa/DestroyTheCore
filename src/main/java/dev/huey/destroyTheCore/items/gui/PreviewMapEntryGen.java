@@ -18,6 +18,7 @@ public class PreviewMapEntryGen extends UsableItemGen {
   public PreviewMapEntryGen() {
     super(ItemsManager.ItemKey.PREVIEW_MAP_ENTRY, Material.ENDER_EYE);
     setBound();
+    setTrash();
   }
   
   @Override

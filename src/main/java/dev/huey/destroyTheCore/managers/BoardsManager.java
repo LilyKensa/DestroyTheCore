@@ -285,7 +285,7 @@ public class BoardsManager {
           )
         );
       }
-
+      
       lines.add("");
       
       double levelRatio = Math.min(

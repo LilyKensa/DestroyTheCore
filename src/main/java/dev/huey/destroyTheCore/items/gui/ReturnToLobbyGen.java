@@ -17,6 +17,7 @@ public class ReturnToLobbyGen extends UsableItemGen {
   public ReturnToLobbyGen() {
     super(ItemsManager.ItemKey.RETURN_TO_LOBBY, Material.STRUCTURE_VOID);
     setBound();
+    setTrash();
   }
   
   @Override

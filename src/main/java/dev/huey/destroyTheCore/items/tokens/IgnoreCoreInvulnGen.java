@@ -1,6 +1,7 @@
 package dev.huey.destroyTheCore.items.tokens;
 
 import dev.huey.destroyTheCore.DTC;
+import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
 import dev.huey.destroyTheCore.managers.ItemsManager;
 import dev.huey.destroyTheCore.records.PlayerData;
@@ -23,6 +24,8 @@ public class IgnoreCoreInvulnGen extends UsableItemGen {
   
   @Override
   public boolean canUse(Player pl) {
+    if (LocUtils.inArenaWorld(pl)) return true;
+    
     PlayerData data = DTC.game.getPlayerData(pl);
     SideData oppositeSideData = DTC.game.getSideData(
       data.side.opposite()
@@ -41,17 +44,21 @@ public class IgnoreCoreInvulnGen extends UsableItemGen {
     if (DTC.game.map.core == null) return;
     
     PlayerData data = DTC.game.getPlayerData(pl);
-    SideData oppositeSideData = DTC.game.getSideData(
-      data.side.opposite()
-    );
-    
-    oppositeSideData.invulnTicks = 0;
-    DTC.boardsManager.refresh();
-    
-    Location coreLoc = LocUtils.live(
-      LocUtils.selfSide(DTC.game.map.core, data.side.opposite())
-    );
-    coreLoc.getBlock().setType(Material.END_STONE);
+    if (!LocUtils.inArenaWorld(pl) && data.side != Game.Side.SPECTATOR) {
+      SideData oppositeSideData = DTC.game.getSideData(
+        data.side.opposite()
+      );
+      
+      oppositeSideData.invulnTicks = 0;
+      DTC.boardsManager.refresh();
+      
+      Location coreLoc = LocUtils.live(
+        LocUtils.selfSide(DTC.game.map.core, data.side.opposite())
+      );
+      coreLoc.getBlock().setType(Material.END_STONE);
+      
+      data.addExtraExp(25);
+    }
     
     PlayerUtils.broadcast(
       TextUtils.$(
@@ -62,7 +69,5 @@ public class IgnoreCoreInvulnGen extends UsableItemGen {
         )
       )
     );
-    
-    DTC.game.getPlayerData(pl).addExtraExp(25);
   }
 }

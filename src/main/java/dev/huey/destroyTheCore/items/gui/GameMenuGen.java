@@ -12,6 +12,8 @@ public class GameMenuGen extends UsableItemGen {
   
   public GameMenuGen() {
     super(ItemsManager.ItemKey.GAME_MENU, Material.COMPASS);
+    setBound();
+    setTrash();
   }
   
   @Override
