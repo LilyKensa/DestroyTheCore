@@ -46,7 +46,7 @@ public class GluttonRole extends Role {
         .build();
       item.setData(DataComponentTypes.CONSUMABLE, consumable);
     });
-    addSkill(60 * 20, 10);
+    addSkill(60 * 20, 12);
     addLevelReq(6);
   }
   
@@ -84,8 +84,16 @@ public class GluttonRole extends Role {
   public void absorbFor(Player pl) {
     List<Player> targets = PlayerUtils.allGaming().stream()
       .filter(p -> p != pl)
-      .filter(p -> LocUtils.near(p, pl, skillRadius))
+      .filter(
+        p -> (LocUtils.near(p, pl, skillRadius / 2) ||
+          (LocUtils.near(p, pl, skillRadius) && pl.hasLineOfSight(p)))
+      )
       .collect(Collectors.toList());
+    if (targets.isEmpty()) {
+      pl.sendActionBar(TextUtils.$("roles.glutton.skill.no-target"));
+      return;
+    }
+    
     Collections.shuffle(targets);
     
     Map<Player, Integer> virtualFood = new HashMap<>();
@@ -104,7 +112,7 @@ public class GluttonRole extends Role {
     }
     
     boolean next = true;
-    float totalDrained = 0;
+    int totalDrained = 0;
     
     distributionLoop: while (next) {
       next = false;
@@ -118,7 +126,7 @@ public class GluttonRole extends Role {
         if (currentSatu > 0.01) {
           float drain = Math.min(2, currentSatu);
           virtualSatu.put(p, currentSatu - drain);
-          totalDrained += drain;
+          totalDrained++;
         }
         else if (currentFood > keepFood) {
           virtualFood.put(p, currentFood - 1);
@@ -133,7 +141,7 @@ public class GluttonRole extends Role {
     }
     
     if (totalDrained <= 0) {
-      pl.sendActionBar(TextUtils.$("roles.glutton.skill.no-target"));
+      pl.sendActionBar(TextUtils.$("roles.glutton.skill.all-drained"));
       return;
     }
     
@@ -146,21 +154,23 @@ public class GluttonRole extends Role {
       int foodGap = p.getFoodLevel() - food;
       float satuGap = p.getSaturation() - satu;
       
+      p.setFoodLevel(food);
+      p.setSaturation(satu);
+      
+      PlayerUtils.addEffect(p, PotionEffectType.SLOWNESS, 20, 0);
+      
+      p.sendActionBar(
+        TextUtils.$(
+          "roles.glutton.skill.stolen",
+          List.of(Placeholder.component("player", PlayerUtils.getName(pl)))
+        )
+      );
+      
       PlayerUtils.delayAssign(
         pl,
         p,
         Particle.WITCH,
         () -> {
-          p.setFoodLevel(food);
-          p.setSaturation(satu);
-          
-          p.sendActionBar(
-            TextUtils.$(
-              "roles.glutton.skill.stolen",
-              List.of(Placeholder.component("player", PlayerUtils.getName(pl)))
-            )
-          );
-          
           float drained = foodGap + satuGap;
           
           int foodRestore = (int) Math.ceil(
@@ -188,7 +198,7 @@ public class GluttonRole extends Role {
           PlayerUtils.addEffect(
             pl,
             PotionEffectType.WEAKNESS,
-            10 * 20,
+            2 * 20,
             2
           );
         }

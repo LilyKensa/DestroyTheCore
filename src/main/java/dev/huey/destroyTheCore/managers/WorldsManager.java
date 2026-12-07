@@ -13,6 +13,7 @@ import net.kyori.adventure.bossbar.BossBar;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
 
@@ -279,6 +280,15 @@ public class WorldsManager {
     else {
       pl.hideBossBar(templateWarningBar);
       DTC.boardsManager.show(pl);
+    }
+  }
+  
+  public void onPlayerTeleport(PlayerTeleportEvent ev) {
+    if (!LocUtils.isSameWorld(ev.getFrom(), ev.getTo())) {
+      DTC.worldsManager.handlePlayerChangeWorld(
+        ev.getPlayer(),
+        ev.getTo().getWorld()
+      );
     }
   }
 }

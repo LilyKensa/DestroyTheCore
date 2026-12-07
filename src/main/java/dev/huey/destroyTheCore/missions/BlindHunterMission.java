@@ -229,7 +229,7 @@ public class BlindHunterMission extends Mission implements Listener {
     
     GameEvent gev = ev.getEvent();
     if (pl.isSneaking() && isMovementEvent(gev)) return;
-
+    
     addCooldown();
     
     hunter.getWorld().playSound(

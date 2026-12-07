@@ -117,6 +117,8 @@ public class EventsManager implements Listener {
     ) {
       DTC.game.handleLiquidFlow(ev);
     }
+    
+    DTC.arenaManager.onBlockFromTo(ev);
   }
   
   @EventHandler
@@ -146,12 +148,8 @@ public class EventsManager implements Listener {
   public void onPlayerTeleport(PlayerTeleportEvent ev) {
     if (checkPaused(ev, ev.getPlayer())) return;
     
-    if (!LocUtils.isSameWorld(ev.getFrom(), ev.getTo())) {
-      DTC.worldsManager.handlePlayerChangeWorld(
-        ev.getPlayer(),
-        ev.getTo().getWorld()
-      );
-    }
+    DTC.worldsManager.onPlayerTeleport(ev);
+    DTC.boardsManager.onPlayerTeleport(ev);
   }
   
   @EventHandler
@@ -387,5 +385,7 @@ public class EventsManager implements Listener {
         DTC.worldsManager.lobby
       )
     ) ev.setCancelled(true);
+    
+    DTC.arenaManager.onBlockPhysics(ev);
   }
 }

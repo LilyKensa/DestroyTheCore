@@ -188,7 +188,7 @@ public class KekkaiMasterRole extends Role {
       center.setAI(false);
       center.setSize(0);
       
-      DTC.game.teams.get(side).addEntity(center);
+      DTC.game.gameTeams.get(side).addEntity(center);
       center.setGlowing(true);
       
       center.customName(

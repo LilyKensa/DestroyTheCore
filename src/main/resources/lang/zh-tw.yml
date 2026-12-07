@@ -217,6 +217,8 @@ game:
   bars:
     no-ores: "<white>礦區封鎖: <time></white>"
     no-shop: "<white>商店封鎖: <time></white>"
+  arena:
+    refresh: "<aqua>練習場重置</aqua>"
 
 anti-cheat:
   prefix: "[<red>反作弊</red>] "
@@ -254,6 +256,9 @@ role:
       first: "<white>特色</white>: <aqua><desc></aqua>"
       others: "<black>特色:</black> <aqua><desc></aqua>"
     item: "<white>物品</white>: <green><name> (<detail>)</green>"
+    bound-armor:
+      first: "<white>綁定</white>: <red><desc></red>"
+      others: "<black>綁定</black>: <red><desc></red>"
   item-lore: "- <red><role>專屬物品</red>"
 
 mission:
@@ -1201,14 +1206,16 @@ roles:
       detail: "水中呼吸 I 旋風桿"
     skill:
       name: "飢餓竊取"
-      desc-1: "<dark_purple>10 秒內用吸管從 5 格內玩家盜取飽食度</dark_purple>"
-      desc-2: "<dark_purple>得到回復 IV (2s) & 虛弱 II (10s)</dark_purple>"
+      desc-1: "<dark_purple>5 秒內用吸管從 6 格內或者 12 格內可視的所有玩家盜取飽食度</dark_purple>"
+      desc-2: "<dark_purple>得到回復 IV (2s) & 虛弱 II (2s)</dark_purple>"
       desc-3: "<dark_purple>根據身旁的玩家數量得到其他效果:</dark_purple>"
-      desc-4: "<dark_purple>- 對於每個隊友: 5s 抗性 (最高: IV)</dark_purple>"
-      desc-5: "<dark_purple>- 對於每個敵人: 5s 速度 (最高: IV)</dark_purple>"
+      desc-4: "<dark_purple>- 對於每個隊友: 1s 抗性 +I (最高: IV)</dark_purple>"
+      desc-5: "<dark_purple>- 對於每個敵人: 1s 速度 +I (最高: IV)</dark_purple>"
+      desc-6: "<dark_purple>同時被竊取飽食度的人獲得緩速 (1s)</dark_purple>"
       announce: "<player> 使用了<yellow><role></yellow>技能, 開始吸取飽食度!"
       not-hungry: "<red>你目前還很飽!</red>"
       no-target: "<red>找不到吸食目標!</red>"
+      all-drained: "<red>吸食目標都已經沒有飢餓值!</red>"
       stolen: "<red>你的飽食度被 <player> 盜走了!</red>"
       bossbar: "<light_purple>你還有 <time> 秒可以吸取飽食度</light_purple>"
     eat-warning: "<red>你不能主動進食!</red>"
@@ -1363,7 +1370,7 @@ roles:
   illusionist:
     name: "幻術師"
     desc-1: "<gold>賣弄虛實的角色, 誰也看不破他!</gold>"
-    feature-1: "綁定全身盔甲"
+    feature-1: "角色永久跳躍提升 I"
     item:
       name: "<aqua>幻術羽毛</aqua>"
       detail: "輕盈 III 羽毛"
@@ -1379,6 +1386,7 @@ roles:
       desc-8: "<dark_purple>分身被引燃時會留下風彈效果, 並使附近 3 格內的敵人獲得 5s 緩速 II & 黑暗</dark_purple>"
       announce: "<player> 使用了<yellow><role></yellow>技能, 製造了幻影分身!"
       no-target: "<red>15 格內沒有敵人!</red>"
+      no-space: "<red>目標周圍沒有空間製造分身!</red>"
 
 advancement:
   tab: "殲滅攻城戰"

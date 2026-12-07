@@ -287,7 +287,7 @@ public class Game {
       NamedTextColor.GREEN,
       Color.LIME
     ),
-    SPECTATOR("spectator", NamedTextColor.DARK_AQUA, Color.TEAL);
+    SPECTATOR("spectator", NamedTextColor.DARK_AQUA, Color.AQUA);
     
     public final String id;
     public final String translateKey;
@@ -421,36 +421,39 @@ public class Game {
   );
   
   public Team itemsTeam;
-  public Map<Side, Team> teams = new HashMap<>();
+  public Map<Side, Team> lobbyTeams = new EnumMap<>(Side.class);
+  public Map<Side, Team> gameTeams = new EnumMap<>(Side.class);
   
   public void enforceDisplay(Player pl) {
     PlayerData data = getPlayerData(pl);
-    teams.get(data.side).addPlayer(pl);
+    lobbyTeams.get(data.side).addPlayer(pl);
+    gameTeams.get(data.side).addPlayer(pl);
     pl.playerListName(PlayerUtils.getName(pl));
     pl.setWaypointColor(data.side.dyeColor);
   }
   
   public void recreateTeams() {
-    Scoreboard board = Bukkit.getServer().getScoreboardManager()
-      .getMainScoreboard();
-    
-    for (Team team : board.getTeams()) {
+    for (Team team : lobbyBoard.getTeams()) {
+      team.unregister();
+    }
+    for (Team team : gameBoard.getTeams()) {
       team.unregister();
     }
     
-    teams.clear();
+    lobbyTeams.clear();
+    gameTeams.clear();
     
-    itemsTeam = board.registerNewTeam("items");
+    itemsTeam = gameBoard.registerNewTeam("items");
     
     for (Side side : Side.values()) {
-      Team team = board.registerNewTeam(side.id);
-      teams.put(side, team);
+      lobbyTeams.put(side, lobbyBoard.registerNewTeam(side.id));
+      gameTeams.put(side, gameBoard.registerNewTeam(side.id));
     }
     
     editTeams();
   }
   
-  public void editTeams() {
+  public void editTeams(Map<Side, Team> teams) {
     for (Side side : Side.values()) {
       Team team = teams.get(side);
       
@@ -470,69 +473,58 @@ public class Game {
     itemsTeam.displayName(TextUtils.$("game.sides.items"));
   }
   
-  Objective respawnTimeBoard, healthBoard, pingBoard, levelBoard;
-  
-  public void createScoreboards() {
-    Scoreboard board = Bukkit.getServer().getScoreboardManager()
-      .getMainScoreboard();
-    
-    respawnTimeBoard = board.getObjective("respawn-time");
-    if (respawnTimeBoard == null) {
-      respawnTimeBoard = board.registerNewObjective(
-        "respawn-time",
-        Criteria.DUMMY,
-        Component.text("Sin Display").color(NamedTextColor.RED)
-      );
-    }
-    
-    pingBoard = board.getObjective("ping");
-    if (pingBoard == null) {
-      pingBoard = board.registerNewObjective(
-        "ping",
-        Criteria.DUMMY,
-        Component.text("Ping").color(NamedTextColor.AQUA)
-      );
-    }
-    
-    healthBoard = board.getObjective("health");
-    if (healthBoard == null) {
-      healthBoard = board.registerNewObjective(
-        "health",
-        Criteria.HEALTH,
-        Component.text("❤").color(NamedTextColor.RED)
-      );
-    }
-    
-    levelBoard = board.getObjective("level");
-    if (levelBoard == null) {
-      levelBoard = board.registerNewObjective(
-        "level",
-        Criteria.DUMMY,
-        Component.text("☆").color(
-          NamedTextColor.YELLOW
-        )
-      );
-      
-      levelBoard.setDisplaySlot(DisplaySlot.BELOW_NAME);
-    }
+  public void editTeams() {
+    editTeams(lobbyTeams);
+    editTeams(gameTeams);
   }
   
-  public void refreshScoreboardSlots() {
-    if (isPlaying) {
-      respawnTimeBoard.setDisplaySlot(DisplaySlot.PLAYER_LIST);
-      healthBoard.setDisplaySlot(DisplaySlot.BELOW_NAME);
-    }
-    else {
-      pingBoard.setDisplaySlot(DisplaySlot.PLAYER_LIST);
-      levelBoard.setDisplaySlot(DisplaySlot.BELOW_NAME);
-    }
+  /** TODO: Move this whole part to {@link BoardsManager} */
+  public Scoreboard lobbyBoard, gameBoard;
+  
+  public Objective respawnTimeOjv, healthOjv, pingOjv, levelOjv;
+  
+  public void createScoreboards() {
+    ScoreboardManager manager = Bukkit.getServer().getScoreboardManager();
+    
+    lobbyBoard = manager.getNewScoreboard();
+    gameBoard = manager.getNewScoreboard();
+    
+    levelOjv = lobbyBoard.registerNewObjective(
+      "level",
+      Criteria.DUMMY,
+      Component.text("☆").color(
+        NamedTextColor.YELLOW
+      )
+    );
+    levelOjv.setDisplaySlot(DisplaySlot.BELOW_NAME);
+    
+    pingOjv = lobbyBoard.registerNewObjective(
+      "ping",
+      Criteria.DUMMY,
+      Component.text("Ping").color(NamedTextColor.AQUA)
+    );
+    pingOjv.setDisplaySlot(DisplaySlot.PLAYER_LIST);
+    
+    healthOjv = gameBoard.registerNewObjective(
+      "health",
+      Criteria.HEALTH,
+      Component.text("❤").color(NamedTextColor.RED)
+    );
+    healthOjv.setDisplaySlot(DisplaySlot.BELOW_NAME);
+    
+    respawnTimeOjv = gameBoard.registerNewObjective(
+      "respawn-time",
+      Criteria.DUMMY,
+      Component.text("Sin Display").color(NamedTextColor.LIGHT_PURPLE)
+    );
+    respawnTimeOjv.setDisplaySlot(DisplaySlot.PLAYER_LIST);
   }
   
   public void enforceRTScore(Player pl) {
     PlayerData data = getPlayerData(pl);
-    Score score = respawnTimeBoard.getScore(pl);
+    Score score = respawnTimeOjv.getScore(pl);
     
-    if (data.side.equals(Side.SPECTATOR)) {
+    if (isPlaying && data.side.equals(Side.SPECTATOR)) {
       score.resetScore();
     }
     else {
@@ -541,13 +533,13 @@ public class Game {
   }
   
   public void enforcePingScore(Player pl) {
-    Score score = pingBoard.getScore(pl);
+    Score score = pingOjv.getScore(pl);
     score.setScore(pl.getPing());
   }
   
   public void enforceLevelScore(Player pl) {
     Stats stat = getStats(pl);
-    Score score = levelBoard.getScore(pl);
+    Score score = levelOjv.getScore(pl);
     
     score.setScore(stat.levels);
   }
@@ -562,6 +554,20 @@ public class Game {
   
   public PlayerData getPlayerData(Player pl) {
     return playerData.get(pl.getUniqueId());
+  }
+  
+  public void refreshPlayerData(Player pl) {
+    PlayerData oldData = getPlayerData(pl);
+    playerData.put(
+      pl.getUniqueId(),
+      new PlayerData(pl, oldData.side, oldData.role)
+    );
+  }
+  
+  public void refreshPlayerData() {
+    for (Player p : Bukkit.getOnlinePlayers()) {
+      refreshPlayerData(p);
+    }
   }
   
   public void handleJoinedPlayer(Player pl) {
@@ -1299,9 +1305,8 @@ public class Game {
         ) &&
           DTC.worldsManager.isReady &&
           lobby.startButton != null &&
-          Pos.of(
-            block
-          ).isSameBlockAs(lobby.startButton)
+          Pos.of(block)
+            .isSameBlockAs(lobby.startButton)
       ) {
         toggleScheduleStart();
       }
@@ -1984,7 +1989,9 @@ public class Game {
             .getEnchantmentLevel(Enchantment.FORTUNE)
         ) + 1
       );
-      pl.giveExp(RandomUtils.range(1, 4));
+      if (data.role.id != RolesManager.RoleKey.CONSTRUCTOR) {
+        pl.giveExp(RandomUtils.range(1, 4));
+      }
       
       ev.setCancelled(true);
       return;
@@ -2174,6 +2181,15 @@ public class Game {
         block
           .getState() instanceof DoubleChest
     );
+    
+    ev.blockList().forEach(block -> {
+      if (
+        block.getWorld() == DTC.worldsManager.arena &&
+          block.isCollidable()
+      ) {
+        DTC.arenaManager.addPollution();
+      }
+    });
   }
   
   public void handlePistonExtend(BlockPistonExtendEvent ev) {
@@ -2578,15 +2594,16 @@ public class Game {
     for (EnchantmentOffer offer : offers) {
       if (offer == null) continue;
       
-      if (offer.getEnchantment() == Enchantment.POWER) {
-        offer.setEnchantmentLevel(
-          Math.max(
-            offer.getEnchantmentLevel() - nerfPowerEnchantment,
-            1
-          )
-        );
-      }
-      else if (offer.getEnchantment() == Enchantment.FORTUNE) {
+      // if (offer.getEnchantment() == Enchantment.POWER) {
+      //   offer.setEnchantmentLevel(
+      //     Math.max(
+      //       offer.getEnchantmentLevel() - nerfPowerEnchantment,
+      //       1
+      //     )
+      //   );
+      // }
+      
+      if (offer.getEnchantment() == Enchantment.FORTUNE) {
         offer.setEnchantment(Enchantment.SILK_TOUCH);
         offer.setEnchantmentLevel(1);
       }
@@ -2596,10 +2613,10 @@ public class Game {
   public void handleEnchant(EnchantItemEvent ev) {
     Map<Enchantment, Integer> enchants = ev.getEnchantsToAdd();
     
-    int power = enchants.getOrDefault(Enchantment.POWER, 0);
-    if (power > nerfPowerEnchantment) {
-      enchants.put(Enchantment.POWER, power - nerfPowerEnchantment);
-    }
+    // int power = enchants.getOrDefault(Enchantment.POWER, 0);
+    // if (power > nerfPowerEnchantment) {
+    //   enchants.put(Enchantment.POWER, power - nerfPowerEnchantment);
+    // }
     
     if (enchants.containsKey(Enchantment.FORTUNE)) {
       enchants.remove(Enchantment.FORTUNE);
@@ -2746,9 +2763,8 @@ public class Game {
     cropDrops.put(Material.BEETROOTS, Material.BEETROOT);
     cropDrops.put(Material.POTATOES, Material.POTATO);
     
-    recreateTeams();
     createScoreboards();
-    refreshScoreboardSlots();
+    recreateTeams();
   }
   
   public void setBothCoreMaterial(Material type) {
@@ -2886,7 +2902,7 @@ public class Game {
     
     Bukkit.getScheduler().runTaskLater(
       DTC.instance,
-      Game.this::start,
+      this::start,
       100
     );
   }
@@ -2930,9 +2946,10 @@ public class Game {
     phaseTimer = 10 * 60 * 20;
     truceTimer = 0;
     
-    DTC.worldsManager.closeArena();
+    // DTC.worldsManager.closeArena();
     
-    refreshScoreboardSlots();
+    DTC.worldsManager.live.setStorm(false);
+    DTC.worldsManager.live.setThundering(false);
     
     setBothCoreMaterial(Material.BEDROCK);
     setDiamonds(Material.BEDROCK);
@@ -2952,14 +2969,11 @@ public class Game {
       
       PlayerUtils.setSkillCooldown(pl, 0);
       
-      PlayerData oldData = getPlayerData(pl);
-      playerData.put(
-        pl.getUniqueId(),
-        new PlayerData(pl, oldData.side, oldData.role)
-      );
+      refreshPlayerData(pl);
+      PlayerData data = getPlayerData(pl);
       
       AdvUtils.grant(pl, DTC.advancementsManager.playedAdv);
-      if (oldData.side == Side.SPECTATOR) {
+      if (data.side == Side.SPECTATOR) {
         AdvUtils.grant(
           pl,
           DTC.advancementsManager.playedSpectatorAdv
@@ -2968,7 +2982,7 @@ public class Game {
       else {
         AdvUtils.grant(
           pl,
-          DTC.advancementsManager.roleAdvMap.get(oldData.role.id)
+          DTC.advancementsManager.roleAdvMap.get(data.role.id)
         );
       }
       
@@ -3111,8 +3125,6 @@ public class Game {
     }
     
     PlayerUtils.refreshAllSpectatorVisibilities();
-    
-    refreshScoreboardSlots();
     
     DTC.boardsManager.refresh();
     
@@ -3352,31 +3364,6 @@ public class Game {
     if (DTC.ticksManager.isSeconds()) {
       for (Player p : Bukkit.getOnlinePlayers()) {
         enforcePingScore(p);
-      }
-    }
-    
-    if (DTC.ticksManager.isUpdateTick()) {
-      for (Player p : DTC.worldsManager.arena.getPlayers()) {
-        if (!PlayerUtils.shouldHandle(p)) continue;
-        
-        PlayerData d = getPlayerData(p);
-        
-        if (p.getLocation().getBlock().getType() == Material.NETHER_PORTAL) {
-          d.alive = false;
-          PlayerUtils.backToLobby(p);
-          
-          PlayerInventory inv = p.getInventory();
-          inv.clear();
-          PlayerUtils.giveLobbyItems(p);
-          inv.setHeldItemSlot(4);
-          
-          p.setCooldown(
-            DTC.itemsManager.gens.get(
-              ItemsManager.ItemKey.ARENA_ENTRY
-            ).iconType,
-            5 * 20
-          );
-        }
       }
     }
     

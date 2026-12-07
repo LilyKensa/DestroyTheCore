@@ -392,6 +392,25 @@ public class Role {
       }
     }
     
+    String boundLineType = "first";
+    for (ItemsManager.ItemKey itemKey : new ItemsManager.ItemKey[]{
+      defHelmet(),
+      defChestplate(),
+      defLeggings(),
+      defBoots(),
+    }) {
+      ItemGen gen = DTC.itemsManager.gens.get(itemKey);
+      
+      if (!gen.id.name().startsWith("STARTER")) {
+        combinedLore.add(
+          TextUtils.$(
+            "role.desc.bound-armor." + boundLineType,
+            List.of(Placeholder.component("desc", gen.name))
+          )
+        );
+      }
+    }
+    
     if (itemName != null) {
       combinedLore.add(
         TextUtils.$(

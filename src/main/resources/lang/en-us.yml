@@ -177,6 +177,8 @@ game:
   bars:
     no-ores: "<white>Ores Banned: <time></white>"
     no-shop: "<white>Shop Banned: <time></white>"
+  arena:
+    refresh: "<aqua>Arena Refresh</aqua>"
 
 anti-cheat:
   prefix: "[<light_purple>Anti-cheat</light_purple>] "
@@ -213,6 +215,9 @@ role:
     feature:
       first: "<white>Feature</white>: <aqua><desc></aqua>"
       others: "<black>Feature:</black> <aqua><desc></aqua>"
+    bound-armor:
+      first: "<white>Bound</white>: <red><desc></red>"
+      others: "<black>Bound</black>: <red><desc></red>"
     item: "<white>Item</white>: <green><name> (<detail>)</green>"
   item-lore: "- <red>Exclusive item for <role></red>"
 
@@ -1160,14 +1165,17 @@ roles:
       detail: "Respiration I breeze rod"
     skill:
       name: "Hunger Stealing"
-      desc-1: "<dark_purple>Steal food level from players within 5 blocks</dark_purple>"
-      desc-2: "<dark_purple>Gains Regeneration IV (2s) & Weakness II (10s)</dark_purple>"
-      desc-3: "<dark_purple>Gains extra effect based on absorbed players count:</dark_purple>"
-      desc-4: "<dark_purple>- For each teammate: 5s Resistance (Max: IV)</dark_purple>"
-      desc-5: "<dark_purple>- For each enemy: 5s Speed (Max: IV)</dark_purple>"
+      desc-1: "<dark_purple>In 10s, steal food level from players within 6 blocks</dark_purple>"
+      desc-2: "<dark_purple>or players with line of sight within 12 blocks with straw</dark_purple>"
+      desc-3: "<dark_purple>Gains Regeneration IV (2s) & Weakness II (2s)</dark_purple>"
+      desc-4: "<dark_purple>Gains extra effect based on absorbed players count:</dark_purple>"
+      desc-5: "<dark_purple>- For each teammate: 1s Resistance +I (Max: IV)</dark_purple>"
+      desc-6: "<dark_purple>- For each enemy: 1s Speed +I (Max: IV)</dark_purple>"
+      desc-7: "<dark_purple>The one stolen gets Slowness (1s)</dark_purple>"
       announce: "<player> used <yellow><role></yellow>'s skill, started absorbing food levels!"
       not-hungry: "<red>You're full right now!</red>"
       no-target: "<red>No absorb target!</red>"
+      all-drained: "<red>Targets are all too hungry to drain from!</red>"
       stolen: "<red>Your saturation is stolen by <player>!</red>"
       bossbar: "<light_purple>You have <time>s left to absorb food levels</light_purple>"
     eat-warning: "<red>You can't eat food!</red>"
@@ -1322,7 +1330,7 @@ roles:
   illusionist:
     name: "Illusionist"
     desc-1: "<gold>A master of illusion and reality, no one can see through his tricks!</gold>"
-    feature-1: "Full armor set bound to class"
+    feature-1: "Forever Jump Boost I"
     item:
       name: "<aqua>Illusion Feather</aqua>"
       detail: "Feather Falling III feather"
@@ -1338,6 +1346,7 @@ roles:
       desc-8: "<dark_purple>When a clone is ignited, it leaves behind a Wind Blast effect, inflicting Slowness II and Darkness for 5s on enemies within 3 blocks</dark_purple>"
       announce: "<player> used the <yellow><role></yellow> skill, cloned themself!"
       no-target: "<red>No enemies within 15 blocks!</red>"
+      no-space: "<red>There's no space for clones!</red>"
 
 advancement:
   tab: "Destroy The Core"

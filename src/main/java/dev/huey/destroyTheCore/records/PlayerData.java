@@ -127,7 +127,7 @@ public class PlayerData implements HasStats {
   }
   
   public boolean isGaming() {
-    return LocUtils.inArena(owner.getLocation()) ||
+    return LocUtils.inArena(owner) ||
       (alive && side != Game.Side.SPECTATOR);
   }
 }

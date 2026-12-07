@@ -153,12 +153,8 @@ public class LotteryGen extends UsableItemGen {
       
       if (
         !lore.isEmpty() &&
-          (lore
-            .getLast() instanceof TextComponent lastLore) &&
-          !lastLore.content()
-            .startsWith(
-              "-"
-            )
+          (lore.getLast() instanceof TextComponent lastLore) &&
+          !lastLore.content().startsWith("-")
       ) lore.add(Component.empty());
       lore.add(TextUtils.$("items.lottery.item-lore"));
       
@@ -184,8 +180,9 @@ public class LotteryGen extends UsableItemGen {
           Placeholder.component(
             "item",
             item.effectiveName().colorIfAbsent(
-              item.getItemMeta().hasRarity() ? item.getItemMeta().getRarity()
-                .color() : NamedTextColor.WHITE
+              item.getItemMeta().hasRarity()
+                ? item.getItemMeta().getRarity().color()
+                : NamedTextColor.WHITE
             )
           ),
           Placeholder.component("amount", Component.text(item.getAmount()))

@@ -31,12 +31,14 @@ public class SensorGen extends UsableItemGen {
   
   static class Sensor {
     
+    Player owner;
     Game.Side side;
     Location loc;
     
     int life = maxLife;
     
-    public Sensor(Game.Side side, Location loc) {
+    public Sensor(Player owner, Game.Side side, Location loc) {
+      this.owner = owner;
       this.side = side;
       this.loc = loc;
     }
@@ -48,7 +50,7 @@ public class SensorGen extends UsableItemGen {
     public void markEnemies() {
       for (Player p : PlayerUtils.getEnemies(side)) {
         if (
-          !LocUtils.inLive(p) ||
+          !LocUtils.isSameWorld(p.getLocation(), loc) ||
             !LocUtils.near(
               Pos.of(LocUtils.hitboxCenter(p)),
               Pos.of(loc),
@@ -112,7 +114,7 @@ public class SensorGen extends UsableItemGen {
     
     PlayerData data = DTC.game.getPlayerData(pl);
     
-    Sensor sensor = new Sensor(data.side, proj.getLocation());
+    Sensor sensor = new Sensor(pl, data.side, proj.getLocation());
     sensor.markEnemies();
     sensors.add(sensor);
   }

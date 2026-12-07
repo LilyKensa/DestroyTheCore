@@ -387,15 +387,23 @@ public class PlayerUtils {
   }
   
   static public void teleportToSpawnPoint(Player pl) {
-    pl.teleport(
-      LocUtils.live(
-        LocUtils.selfSide(
-          RandomUtils.pick(DTC.game.map.spawnpoints)
-            .spawnPoint(),
-          pl
+    if (LocUtils.inLive(pl)) {
+      pl.teleport(
+        LocUtils.live(
+          LocUtils.selfSide(
+            RandomUtils.pick(DTC.game.map.spawnpoints)
+              .spawnPoint(),
+            pl
+          )
         )
-      )
-    );
+      );
+    }
+    else if (LocUtils.inArenaWorld(pl)) {
+      teleportToArena(pl);
+    }
+    else {
+      backToLobby(pl);
+    }
   }
   
   static public void teleportToArena(Player pl) {
@@ -403,6 +411,7 @@ public class PlayerUtils {
       DTC.game.arena.spawn.spawnPoint()
         .toLoc(DTC.worldsManager.arena)
     );
+    DTC.game.enforceRTScore(pl);
   }
   
   static public void resetHunger(Player pl) {
@@ -569,7 +578,7 @@ public class PlayerUtils {
   }
   
   static public void glow(LivingEntity pl, int ticks) {
-    addEffect(pl, PotionEffectType.GLOWING, ticks, 1, true, false);
+    addPassiveEffect(pl, PotionEffectType.GLOWING, ticks, 1);
   }
   
   /** Reduce respawn time process */
@@ -1170,11 +1179,17 @@ public class PlayerUtils {
     }.runTaskTimer(DTC.instance, 0, 1);
   }
   
-  static public List<Player> getTeammates(Game.Side side) {
+  static public List<Player> getPlayersByDataFilter(
+    Predicate<PlayerData> pred
+  ) {
     return all().stream().filter(p -> {
-      PlayerData data = DTC.game.getPlayerData(p);
-      return data.alive && data.side.equals(side);
+      PlayerData d = DTC.game.getPlayerData(p);
+      return pred.test(d);
     }).toList();
+  }
+  
+  static public List<Player> getTeammates(Game.Side side) {
+    return getPlayersByDataFilter(d -> d.alive && d.side == side);
   }
   
   static public List<Player> getTeammates(Player pl) {
@@ -1182,6 +1197,9 @@ public class PlayerUtils {
   }
   
   static public List<Player> getEnemies(Game.Side side) {
+    if (side == Game.Side.SPECTATOR) {
+      return getPlayersByDataFilter(d -> d.side != side);
+    }
     return getTeammates(side.opposite());
   }
   

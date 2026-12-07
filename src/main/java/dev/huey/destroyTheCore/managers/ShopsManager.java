@@ -200,11 +200,12 @@ public class ShopsManager {
       
       PlayerUtils.allGaming().stream()
         .filter(
-          p -> LocUtils.near(
-            p,
-            villager,
-            5
-          )
+          p -> !p.isInvisible() &&
+            LocUtils.near(
+              p,
+              villager,
+              5
+            )
         )
         .map(
           p -> LocUtils.hitboxCenter(p)

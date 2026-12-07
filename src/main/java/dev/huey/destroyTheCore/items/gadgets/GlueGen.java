@@ -36,6 +36,10 @@ public class GlueGen extends UsableItemGen {
   
   static public Set<Location> blockSet = new HashSet<>();
   
+  static public void clearArenaRecords() {
+    blockSet.removeIf(loc -> loc.getWorld() == DTC.worldsManager.arena);
+  }
+  
   static Set<Projectile> projs = new HashSet<>();
   
   static public boolean checkProj(Projectile proj) {
@@ -135,7 +139,8 @@ public class GlueGen extends UsableItemGen {
           return;
         }
         
-        while (!queue.isEmpty()) {
+        int layerSize = queue.size();
+        for (int i = 0; i < layerSize; i++) {
           if (placedCount >= maxBlocks) {
             this.cancel();
             return;

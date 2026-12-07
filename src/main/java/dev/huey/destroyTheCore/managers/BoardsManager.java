@@ -18,9 +18,12 @@ import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.scoreboard.Scoreboard;
 import xyz.xenondevs.invui.util.TriConsumer;
 
 public class BoardsManager {
@@ -355,14 +358,37 @@ public class BoardsManager {
     if (board != null) board.delete();
   }
   
+  public void setBukkitScoreboard(Player pl, Scoreboard board) {
+    pl.setScoreboard(board);
+    refresh(pl);
+  }
+  
+  public void handleWorldChange(Player pl, World world) {
+    if (world == DTC.worldsManager.lobby) {
+      setBukkitScoreboard(pl, DTC.game.lobbyBoard);
+    }
+    else {
+      setBukkitScoreboard(pl, DTC.game.gameBoard);
+    }
+  }
+  
   public void onPlayerJoin(PlayerJoinEvent ev) {
     Player pl = ev.getPlayer();
-    if (!LocUtils.inTemplate(pl))
+    if (!LocUtils.inTemplate(pl)) {
       show(pl);
+    }
+    
+    CoreUtils.setTickOut(() -> handleWorldChange(pl, pl.getWorld()));
   }
   
   public void onPlayerQuit(PlayerQuitEvent ev) {
     hide(ev.getPlayer());
+  }
+  
+  public void onPlayerTeleport(PlayerTeleportEvent ev) {
+    if (!LocUtils.isSameWorld(ev.getFrom(), ev.getTo())) {
+      handleWorldChange(ev.getPlayer(), ev.getTo().getWorld());
+    }
   }
   
   public void onLanguageChange() {

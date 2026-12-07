@@ -33,6 +33,7 @@ public class IllusionistRole extends Role {
   static public final int searchRadius = 15;
   static public final double ringRadius = 3.0;
   static public final int cloneCount = 8;
+  static public final double maxVerticalOffset = 5;
   
   static public class IllusionGroup {
     public UUID ownerId;
@@ -52,18 +53,34 @@ public class IllusionistRole extends Role {
         
         Location spawnLoc = targetLoc.clone().add(offsetX, 0, offsetZ);
         
+        if (LocUtils.inArenaSafeArea(spawnLoc)) continue;
+        
+        double originalY = spawnLoc.getY();
+        double minY = Math.max(
+          originalY - maxVerticalOffset,
+          spawnLoc.getWorld().getMinHeight()
+        );
+        double maxY = Math.min(
+          originalY + maxVerticalOffset,
+          spawnLoc.getWorld().getMaxHeight()
+        );
         while (
-          spawnLoc.getY() >= spawnLoc.getWorld().getMinHeight() &&
+          spawnLoc.getY() >= minY &&
             spawnLoc.getBlock().isPassable()
         ) {
           spawnLoc.setY(spawnLoc.getY() - 1);
         }
         while (
-          spawnLoc.getY() <= spawnLoc.getWorld().getMaxHeight() &&
+          spawnLoc.getY() <= maxY &&
             !spawnLoc.getBlock().isPassable()
         ) {
           spawnLoc.setY(spawnLoc.getY() + 1);
         }
+        
+        if (
+          spawnLoc.clone().add(0, -1, 0).getBlock().isPassable() ||
+            spawnLoc.getBlock().isCollidable()
+        ) continue;
         
         Vector lookDir = targetLoc.toVector().subtract(spawnLoc.toVector());
         if (lookDir.lengthSquared() > 0) {
@@ -73,8 +90,10 @@ public class IllusionistRole extends Role {
         ringSlots.add(spawnLoc);
       }
       
+      if (ringSlots.size() < 2) return;
+      
       Location origin = owner.getLocation();
-      for (int i = 0; i < cloneCount - 1; i++) {
+      for (int i = 0; i < ringSlots.size() - 1; i++) {
         spawnClone(owner, origin);
       }
       
@@ -83,7 +102,7 @@ public class IllusionistRole extends Role {
         owner.teleport(ringSlots.get(0));
         ParticleUtils.cloud(ringSlots.get(0));
         
-        for (int i = 0; i < clones.size(); i++) {
+        for (int i = 0; i < ringSlots.size() - 1; i++) {
           Mannequin clone = clones.get(i);
           if (clone.isValid()) {
             Location dest = ringSlots.get(i + 1);
@@ -117,7 +136,7 @@ public class IllusionistRole extends Role {
           .append(Component.text(" ❤").color(NamedTextColor.RED))
       );
       
-      DTC.game.teams.get(side).addEntity(clone);
+      DTC.game.gameTeams.get(side).addEntity(clone);
       clone.customName(owner.name().color(side.color));
       clone.setCustomNameVisible(true);
       
@@ -358,18 +377,15 @@ public class IllusionistRole extends Role {
   }
   
   @Override
-  public ItemsManager.ItemKey defChestplate() {
-    return ItemsManager.ItemKey.ILLUSIONIST_CHESTPLATE;
-  }
-  
-  @Override
-  public ItemsManager.ItemKey defLeggings() {
-    return ItemsManager.ItemKey.ILLUSIONIST_LEGGINGS;
-  }
-  
-  @Override
-  public ItemsManager.ItemKey defBoots() {
-    return ItemsManager.ItemKey.ILLUSIONIST_BOOTS;
+  public void onTick(Player pl) {
+    if (DTC.ticksManager.isSeconds()) {
+      PlayerUtils.addPassiveEffect(
+        pl,
+        PotionEffectType.JUMP_BOOST,
+        30,
+        1
+      );
+    }
   }
   
   @Override
@@ -395,9 +411,19 @@ public class IllusionistRole extends Role {
     }
     
     if (nearestEnemy == null) {
-      PlayerUtils.setSkillCooldown(pl, 10);
+      PlayerUtils.setSkillCooldown(pl, 3 * 20);
+      
       data.skillReloadedMessage = true;
       pl.sendActionBar(TextUtils.$("roles.illusionist.skill.no-target"));
+      return;
+    }
+    
+    IllusionGroup group = new IllusionGroup(pl, nearestEnemy.getLocation());
+    if (group.clones.isEmpty()) {
+      PlayerUtils.setSkillCooldown(pl, 10);
+      
+      data.skillReloadedMessage = true;
+      pl.sendActionBar(TextUtils.$("roles.illusionist.skill.no-space"));
       return;
     }
     
@@ -419,7 +445,7 @@ public class IllusionistRole extends Role {
       return false;
     });
     
-    activeGroups.add(new IllusionGroup(pl, nearestEnemy.getLocation()));
+    activeGroups.add(group);
     
     PlayerUtils.auraBroadcast(
       pl.getLocation(),

@@ -5,6 +5,8 @@ import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.bases.ItemGen;
 import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
 import dev.huey.destroyTheCore.helpers.TopThree;
+import dev.huey.destroyTheCore.items.gadgets.GlueGen;
+import dev.huey.destroyTheCore.records.PlayerData;
 import dev.huey.destroyTheCore.records.Pos;
 import dev.huey.destroyTheCore.records.Region;
 import dev.huey.destroyTheCore.utils.CoreUtils;
@@ -12,6 +14,8 @@ import dev.huey.destroyTheCore.utils.ParticleUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.*;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.TitlePart;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -19,8 +23,11 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitRunnable;
 import xyz.xenondevs.invui.item.BoundItem;
 import xyz.xenondevs.invui.item.Item;
@@ -152,8 +159,6 @@ public class ArenaManager {
   int autoRefreshTime = 0;
   
   public void init() {
-    
-    
     refresh(true);
   }
   
@@ -290,6 +295,10 @@ public class ArenaManager {
     
     refreshing = false;
     autoRefreshTime = 0;
+    
+    GlueGen.clearArenaRecords();
+    
+    DTC.game.refreshPlayerData();
   }
   
   public void refresh(boolean instant) {
@@ -299,6 +308,12 @@ public class ArenaManager {
     int sourceDy = source().getMax().floorY() - source().getMin().floorY();
     int destinDy = destin().getMax().floorY() - destin().getMin().floorY();
     int maxDy = Math.min(sourceDy, destinDy);
+    
+    for (Player p : world().getPlayers()) {
+      PlayerUtils.normalTitleTimes(p);
+      p.sendTitlePart(TitlePart.TITLE, TextUtils.$("game.arena.refresh"));
+      p.sendTitlePart(TitlePart.SUBTITLE, Component.empty());
+    }
     
     if (instant) {
       for (int dy = 0; dy < maxDy; ++dy) {
@@ -329,7 +344,10 @@ public class ArenaManager {
   public void addPollution() {
     if (refreshing) return;
     
-    autoRefreshTime += autoRefreshTimePerPollution;
+    autoRefreshTime = Math.min(
+      autoRefreshTime + autoRefreshTimePerPollution,
+      autoRefreshInterval
+    );
     
     for (Player p : world().getPlayers()) {
       DTC.boardsManager.refresh(p);
@@ -347,6 +365,54 @@ public class ArenaManager {
       if (autoRefreshTime >= autoRefreshInterval) {
         refresh(false);
       }
+    }
+    
+    if (DTC.ticksManager.isUpdateTick()) {
+      for (Player p : world().getPlayers()) {
+        if (!PlayerUtils.shouldHandle(p)) continue;
+        
+        PlayerData d = DTC.game.getPlayerData(p);
+        
+        if (p.getLocation().getBlock().getType() == Material.NETHER_PORTAL) {
+          d.alive = false;
+          PlayerUtils.backToLobby(p);
+          
+          PlayerInventory inv = p.getInventory();
+          inv.clear();
+          PlayerUtils.giveLobbyItems(p);
+          inv.setHeldItemSlot(4);
+          
+          DTC.game.enforceLevelScore(p);
+          
+          p.setCooldown(
+            DTC.itemsManager.gens.get(
+              ItemsManager.ItemKey.ARENA_ENTRY
+            ).iconType,
+            5 * 20
+          );
+        }
+      }
+    }
+  }
+  
+  public void onBlockPhysics(BlockPhysicsEvent ev) {
+    Block block = ev.getBlock();
+    if (block.getWorld() != world()) return;
+    
+    if (!destin().contains(Pos.of(block))) {
+      ev.setCancelled(true);
+    }
+  }
+  
+  public void onBlockFromTo(BlockFromToEvent ev) {
+    Block sourceBlock = ev.getBlock();
+    Block targetBlock = ev.getToBlock();
+    
+    boolean targetGroup = destin().contains(Pos.of(targetBlock));
+    boolean sourceGroup = destin().contains(Pos.of(sourceBlock));
+    
+    if (targetGroup != sourceGroup) {
+      ev.setCancelled(true);
     }
   }
 }
