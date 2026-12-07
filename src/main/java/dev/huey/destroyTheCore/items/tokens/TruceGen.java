@@ -4,6 +4,7 @@ import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
 import dev.huey.destroyTheCore.managers.ItemsManager;
+import dev.huey.destroyTheCore.records.PlayerData;
 import dev.huey.destroyTheCore.records.Pos;
 import dev.huey.destroyTheCore.records.SideData;
 import dev.huey.destroyTheCore.utils.LocUtils;
@@ -23,6 +24,8 @@ public class TruceGen extends UsableItemGen {
   
   @Override
   public boolean canUse(Player pl) {
+    if (LocUtils.inArenaWorld(pl)) return true;
+    
     SideData sideData = DTC.game.getSideData(pl);
     
     if (sideData.usedTruce) {
@@ -49,11 +52,16 @@ public class TruceGen extends UsableItemGen {
   
   @Override
   public void use(Player pl, Block block) {
-    SideData sideData = DTC.game.getSideData(pl);
-    
-    sideData.usedTruce = true;
-    
-    DTC.game.truceTimer += 5 * 60 * 20;
+    PlayerData data = DTC.game.getPlayerData(pl);
+    if (!LocUtils.inArenaWorld(pl) && data.side != Game.Side.SPECTATOR) {
+      SideData sideData = DTC.game.getSideData(pl);
+      
+      sideData.usedTruce = true;
+      
+      DTC.game.truceTimer += 5 * 60 * 20;
+      
+      data.addExtraExp(25);
+    }
     
     PlayerUtils.broadcast(
       TextUtils.$(
@@ -64,7 +72,5 @@ public class TruceGen extends UsableItemGen {
         )
       )
     );
-    
-    DTC.game.getPlayerData(pl).addExtraExp(25);
   }
 }

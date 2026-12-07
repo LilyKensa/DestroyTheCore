@@ -2,8 +2,8 @@ package dev.huey.destroyTheCore.commands;
 
 import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.Game;
-import dev.huey.destroyTheCore.bases.ItemGen;
 import dev.huey.destroyTheCore.bases.Subcommand;
+import dev.huey.destroyTheCore.records.PlayerData;
 import dev.huey.destroyTheCore.utils.CoreUtils;
 import dev.huey.destroyTheCore.utils.LocUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
@@ -15,7 +15,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
-import org.bukkit.persistence.PersistentDataType;
 
 public class SetTeamCommand extends Subcommand {
   
@@ -98,25 +97,25 @@ public class SetTeamCommand extends Subcommand {
       );
     }
     
-    DTC.game.getPlayerData(target).join(side);
+    PlayerData data = DTC.game.getPlayerData(target);
+    
+    data.join(side);
     DTC.game.enforceDisplay(target);
     
     DTC.boardsManager.refresh(target);
     
-    if (LocUtils.inLive(target)) {
+    if (LocUtils.inLive(target) && !data.previewing) {
       PlayerUtils.refreshSpectatorAbilities(target);
+      PlayerUtils.toggleSpectatorItems(target);
       PlayerUtils.refreshAllSpectatorVisibilities();
     }
     
     for (ItemStack item : target.getInventory().getContents()) {
       if (item == null || item.getType().isAir()) continue;
-      if (!(item.getItemMeta() instanceof LeatherArmorMeta meta)) continue;
+      if (!(item.getItemMeta() instanceof LeatherArmorMeta)) continue;
       if (!DTC.itemsManager.isGen(item)) continue;
       if (
-        !item.getPersistentDataContainer().get(
-          ItemGen.dataNamespace,
-          PersistentDataType.STRING
-        ).startsWith("STARTER")
+        !DTC.itemsManager.extractGen(item).id.name().startsWith("STARTER")
       ) continue;
       
       CoreUtils.dyeTeamColor(item, side);

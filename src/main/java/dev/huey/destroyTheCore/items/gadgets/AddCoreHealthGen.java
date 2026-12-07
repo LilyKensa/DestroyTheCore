@@ -5,6 +5,7 @@ import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.bases.itemGens.UsableItemGen;
 import dev.huey.destroyTheCore.managers.ItemsManager;
 import dev.huey.destroyTheCore.records.SideData;
+import dev.huey.destroyTheCore.utils.LocUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.List;
@@ -22,18 +23,20 @@ public class AddCoreHealthGen extends UsableItemGen {
   @Override
   public void use(Player pl, Block block) {
     Game.Side side = DTC.game.getPlayerData(pl).side;
-    if (side.equals(Game.Side.SPECTATOR)) return;
-    
-    SideData sideData = DTC.game.getSideData(side);
-    
-    if (sideData.coreHealth >= SideData.maxCoreHealth) {
-      pl.sendActionBar(TextUtils.$("items.add-core-health.core-full"));
-      return;
+    if (!LocUtils.inArenaWorld(pl) && side != Game.Side.SPECTATOR) {
+      SideData sideData = DTC.game.getSideData(side);
+      
+      if (sideData.coreHealth >= SideData.maxCoreHealth) {
+        pl.sendActionBar(TextUtils.$("items.add-core-health.core-full"));
+        return;
+      }
+      
+      PlayerUtils.takeOneItemFromHand(pl);
+      
+      sideData.coreHealth++;
+      
+      DTC.boardsManager.refresh();
     }
-    
-    PlayerUtils.takeOneItemFromHand(pl);
-    
-    sideData.coreHealth++;
     
     PlayerUtils.broadcast(
       TextUtils.$(
@@ -44,7 +47,5 @@ public class AddCoreHealthGen extends UsableItemGen {
         )
       )
     );
-    
-    DTC.boardsManager.refresh();
   }
 }

@@ -57,4 +57,12 @@ public class Region implements ConfigurationSerializable {
   public Pos getSecond() {
     return second;
   }
+  
+  public Pos getMin() {
+    return min;
+  }
+  
+  public Pos getMax() {
+    return max;
+  }
 }

@@ -76,7 +76,7 @@ public class SetRoleCommand extends Subcommand {
     else {
       if (
         !PlayerUtils.isAdmin(pl) &&
-          LocUtils.inLive(
+          !LocUtils.inLobby(
             pl.getLocation()
           )
       ) {

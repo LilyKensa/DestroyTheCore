@@ -30,7 +30,7 @@ public class FarmerRole extends Role {
         meta.addEnchant(Enchantment.FORTUNE, 3, true);
       }
     );
-    addSkill(90 * 20, 10);
+    addSkill(90 * 20, 15);
     addLevelReq(2);
   }
   
@@ -64,7 +64,7 @@ public class FarmerRole extends Role {
     
     List<Player> teammates = PlayerUtils.getTeammates(pl).stream()
       .filter(p -> p != pl)
-      .filter(p -> LocUtils.near(p, pl, skillCooldown))
+      .filter(p -> LocUtils.near(p, pl, skillRadius))
       .collect(Collectors.toList());
     Collections.shuffle(teammates);
     

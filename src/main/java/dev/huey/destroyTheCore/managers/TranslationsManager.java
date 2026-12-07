@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -18,8 +17,6 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 public class TranslationsManager {
-  
-  static public final Key key = Key.key("destroy-the-core:translations");
   
   static public final List<Locale> availableLocales = List.of(
     Locale.US,
@@ -121,8 +118,8 @@ public class TranslationsManager {
   public void setLocale(Locale locale) {
     currentLocale = locale;
     
-    DTC.itemsManager.onLanguageChange();
     DTC.rolesManager.onLanguageChange();
+    DTC.itemsManager.onLanguageChange();
     DTC.boardsManager.onLanguageChange();
     DTC.tipsManager.onLangaugeChange();
     

@@ -121,11 +121,6 @@ public abstract class Mission implements Listener {
   public String id;
   Result result;
   
-  /** @param id Used for translation, all lowercase */
-  public Mission(String id, boolean hasResult) {
-    this.id = id;
-  }
-  
   /** Call this in constructor to add result */
   protected void addResult() {
     result = RandomUtils.pick(
@@ -147,8 +142,9 @@ public abstract class Mission implements Listener {
     );
   }
   
+  /** @param id Used for translation, all lowercase */
   public Mission(String id) {
-    this(id, false);
+    this.id = id;
   }
   
   public void init() {

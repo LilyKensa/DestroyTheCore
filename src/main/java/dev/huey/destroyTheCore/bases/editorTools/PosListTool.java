@@ -10,7 +10,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
-public class PosListTool extends EditorTool {
+public abstract class PosListTool extends EditorTool {
   
   Set<Pos> list;
   Color col;
@@ -26,13 +26,10 @@ public class PosListTool extends EditorTool {
   }
   
   /** @implNote Required - To load the current pos list */
-  public Set<Pos> getList() {
-    return null;
-  }
+  abstract public Set<Pos> getList();
   
   /** @implNote Required - To update the current pos list */
-  public void setList(Set<Pos> list) {
-  }
+  abstract public void setList(Set<Pos> list);
   
   @Override
   public void onParticleTick(Player pl) {

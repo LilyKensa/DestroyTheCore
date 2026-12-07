@@ -21,7 +21,7 @@ public class ToolsManager {
       Map.entry(
         "lobby",
         List.of(
-          new LobbyTool(),
+          new LobbySpawnTool(),
           new StartButtonTool(),
           new JoinRedTool(),
           new JoinGreenTool(),
@@ -33,14 +33,28 @@ public class ToolsManager {
         )
       ),
       Map.entry(
+        "arena",
+        List.of(
+          new ArenaSpawnTool(),
+          new ItemGiverTool(),
+          new ItemEnchanterTool(),
+          new ArenaSourceTool(),
+          new ArenaDestinTool(),
+          new ArenaCoreTool(),
+          new ArenaWoodsTool(),
+          new ArenaShopsTool(),
+          new CancelTool()
+        )
+      ),
+      Map.entry(
         "map-sided",
         List.of(
           new RestAreaTool(),
           new SpawnpointsTool(),
-          new CoreBlockTool(),
-          new WoodsTool(),
+          new MapCoreTool(),
+          new MapWoodsTool(),
           new OresTool(),
-          new ShopsTool(),
+          new MapShopsTool(),
           new EmptyTool(),
           new EmptyTool(),
           new CancelTool()
@@ -49,8 +63,8 @@ public class ToolsManager {
       Map.entry(
         "map-central",
         List.of(
-          new DiamondsTool(),
           new MissionTool(),
+          new DiamondsTool(),
           new EmptyTool(),
           new EmptyTool(),
           new EmptyTool(),

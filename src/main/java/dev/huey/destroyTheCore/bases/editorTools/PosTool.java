@@ -9,7 +9,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
-public class PosTool extends EditorTool {
+public abstract class PosTool extends EditorTool {
   
   Pos pos;
   Color col;
@@ -25,13 +25,10 @@ public class PosTool extends EditorTool {
   }
   
   /** @implNote Required - To load the current location */
-  public Pos getPos() {
-    return null;
-  }
+  abstract public Pos getPos();
   
   /** @implNote Required - To update the current location */
-  public void setPos(Pos pos) {
-  }
+  abstract public void setPos(Pos pos);
   
   @Override
   public void onParticleTick(Player pl) {

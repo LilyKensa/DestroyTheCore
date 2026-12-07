@@ -199,7 +199,10 @@ public class FairyRole extends Role {
   
   @Override
   public void onTick(Player pl) {
-    if (LocUtils.onGround(pl)) {
+    if (
+      LocUtils.onGround(pl) ||
+        pl.getLocation().add(0, -0.2, 0).getBlock().isLiquid()
+    ) {
       breakElytra(pl);
     }
     

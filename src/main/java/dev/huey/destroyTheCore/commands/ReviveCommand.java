@@ -2,6 +2,7 @@ package dev.huey.destroyTheCore.commands;
 
 import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.bases.Subcommand;
+import dev.huey.destroyTheCore.utils.LocUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.List;
@@ -23,11 +24,6 @@ public class ReviveCommand extends Subcommand {
   public void execute(Player pl, List<String> args) {
     if (!PlayerUtils.isAdmin(pl)) {
       PlayerUtils.reportNoPerm(pl);
-      return;
-    }
-    
-    if (!DTC.game.isPlaying) {
-      PlayerUtils.prefixedSend(pl, TextUtils.$("commands.revive.no-game"));
       return;
     }
     
@@ -60,6 +56,11 @@ public class ReviveCommand extends Subcommand {
           List.of(Placeholder.component("player", PlayerUtils.getName(pl)))
         )
       );
+    }
+    
+    if (!LocUtils.inArena(target) && !DTC.game.isPlaying) {
+      PlayerUtils.prefixedSend(pl, TextUtils.$("commands.revive.no-game"));
+      return;
     }
     
     PlayerUtils.respawn(target);

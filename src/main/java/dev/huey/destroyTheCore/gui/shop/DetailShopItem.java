@@ -1,7 +1,7 @@
 package dev.huey.destroyTheCore.gui.shop;
 
 import dev.huey.destroyTheCore.DTC;
-import dev.huey.destroyTheCore.Game;
+import dev.huey.destroyTheCore.managers.ShopsManager;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -14,7 +14,7 @@ import xyz.xenondevs.invui.item.ItemBuilder;
 
 public class DetailShopItem {
   
-  static public Item of(Game.Shop shop) {
+  static public Item of(ShopsManager.Shop shop) {
     return BoundItem.builder()
       .setItemProvider(
         new ItemBuilder(Material.VILLAGER_SPAWN_EGG)

@@ -68,9 +68,10 @@ game:
     green: "<green>Green</green>"
     spectator: "<dark_aqua>Spectator</dark_aqua>"
     items: "<aqua>Items</aqua>"
-  prompt-rejoin: "Use <aqua>/rejoin</aqua> to go back to the game"
+  prompt-rejoin: "Use <click:suggest_command:'/shout'><u><white>/rejoin</white></u></click> to go back to the game"
   banned:
     attack:
+      lobby: "<red>You can't attack players in lobby!</red>"
       teammate: "<red>You can't attack your teammate!</red>"
       spectator: "<red>Spectators can't attack!</red>"
       post-respawn: "<red>The player is in protected state after respawning!</red>"
@@ -89,7 +90,7 @@ game:
       time: "<red>You can't break blocks now!</red>"
       lobby: "<red>You can't break blocks here!</red>"
       rest-area: "<red>You can't break blocks near rest area!</red>"
-      enemy-container: "<red>You are fined with 10 sin!</red>"
+      enemy-container: "<red>Breaking enemy's containers results in glowing!</red>"
       own-core: "<red>That's your own core!</red>"
       spectator: "<red>Spectators can't break blocks!</red>"
     pour: "<red>You can't pour liquids near cores!</red>"
@@ -176,6 +177,8 @@ game:
   bars:
     no-ores: "<white>Ores Banned: <time></white>"
     no-shop: "<white>Shop Banned: <time></white>"
+  arena:
+    refresh: "<aqua>Arena Refresh</aqua>"
 
 anti-cheat:
   prefix: "[<light_purple>Anti-cheat</light_purple>] "
@@ -212,6 +215,9 @@ role:
     feature:
       first: "<white>Feature</white>: <aqua><desc></aqua>"
       others: "<black>Feature:</black> <aqua><desc></aqua>"
+    bound-armor:
+      first: "<white>Bound</white>: <red><desc></red>"
+      others: "<black>Bound</black>: <red><desc></red>"
     item: "<white>Item</white>: <green><name> (<detail>)</green>"
   item-lore: "- <red>Exclusive item for <role></red>"
 
@@ -286,6 +292,10 @@ gui:
       trades: "Editing Shop"
       rename: "Renaming Shop"
       villager: "Villager Options"
+    settings: "Settings"
+    game-menu: "Game Menu"
+    item-giver: "Infinite Storage"
+    item-enchanter: "Enchantments Controller"
   villagers:
     snow: "Snow"
     plains: "Plains"
@@ -294,6 +304,20 @@ gui:
     desert: "Desert"
     savanna: "Savanna"
     swamp: "Swamp"
+  inv-full: "<red>Your inventory is full!</red>"
+  enchanter:
+    empty: "<red>Please hold the item to enchant!</red>"
+    invalid: "<red>This item cannot be enchanted!</red>"
+    level:
+      none: "None"
+      current: "Current level: <level>"
+      selected: "Current"
+      prompt: "Click to set to level <level>"
+    click-to-remove: "<red>Click to remove</red>"
+    click-to-take: "<green>Click to take the item<green>"
+    titles:
+      clear: "<red>Remove All</red>"
+      max: "<aqua>Apply All Positive</aqua>"
 
 board:
   title: "<green>Des</green><red>troy</red><white>The</white><yellow>Core</yellow>"
@@ -311,6 +335,13 @@ board:
   ore-type: "  <type>: <dark_purple><value></dark_purple>"
   wins: "<white>Wins</white>: <aqua><wins></aqua>/<dark_aqua><all></dark_aqua> <gold><ratio>%</gold>"
   exp: "<white>Level</white> <green><levels></green> [<bar>] <aqua><exp></aqua>/<dark_aqua><max></dark_aqua>"
+  arena:
+    refresh-countdown: "<white>Arena Reset</white>: <time>"
+    empty: "<white>Be the first to attack the core!</white>"
+    desc: "<white>Core Attacks</white>"
+    first: "| <yellow>1st</yellow> - <players> - <aqua><count></aqua>"
+    second: "| <gold>2nd</gold> - <players> - <aqua><count></aqua>"
+    third: "| <red>3rd</red> - <players> - <aqua><count></aqua>"
 
 command:
   not-found: "Unknown command!"
@@ -406,6 +437,12 @@ commands:
     title: "<yellow>Stats of <player>:</yellow>"
     line-prefix: "| "
     player-not-found: "<red>Can't find the specific player!</red>"
+  arena:
+    unclear: "<red>Please specify an action!</red>"
+    invalid-action: "<red>Invalid action!</red>"
+    refreshing: "<green>Refreshing practice arena map!</green>"
+    opened: "<green>Opened practice arena!<green>"
+    closed: "<green>Closed practice arena!<green>"
 
 items:
   absorption-helmet:
@@ -446,6 +483,9 @@ items:
   shame-chestplate:
     name: "<aqua>Lottery Players' Shame Shirt</aqua>"
     desc-1: "You have such a bad luck!"
+  diving-helmet:
+    name: "<aqua>Oxygen Mask</aqua>"
+    desc-1: "Essential gear for divers, allows you to last longer in water"
   damage-assist:
     name: "<aqua>Dark Memories Unveiler</aqua>"
     desc-1: "Strengthen! Memories release!"
@@ -537,12 +577,23 @@ items:
     name: "<aqua>Cosmetics</aqua>"
   preview-map-entry:
     name: "<aqua>Preview Map</aqua>"
+    only-lobby: "<red>You can only preview map in lobby!</red>"
+  game-menu:
+    name: "<aqua>Game Menu</aqua>"
+  arena-entry:
+    name: "<aqua>Enter Practice Arena</aqua>"
+  return-to-lobby:
+    name: "<aqua>Return to Lobby</aqua>"
+    in-lobby: "<red>You're already in lobby</red>"
   absorption-potion:
-    name: "<aqua>Guard Potion +</aqua>"
+    name: "<aqua>Guard Potion</aqua>"
     desc-1: "Holy water blessed by the guardian deity"
   invis-potion:
-    name: "<aqua>Spy Potion +</aqua>"
+    name: "<aqua>Spy Potion</aqua>"
     desc-1: "Made from chameleon essence, it can make you invisible"
+  drug-potion:
+    name: "<aqua>Energy Drink</aqua>"
+    desc-1: "It's probably bad for your health"
   ice-arrow:
     name: "<yellow>Ice Arrow</yellow>"
     desc-1: "<red>Cold<red>"
@@ -555,9 +606,9 @@ items:
     desc-1: "<red>Poison I (8s)</red>"
   lottery:
     name: "<light_purple>Lottery</light_purple>"
-    desc-1: "15% Treasure"
-    desc-2: "35% Normal Stuff"
-    desc-3: "50% Junk"
+    desc-1: "25% Rare items: legendary gear, weapons, potions"
+    desc-2: "45% Common items: food, ores, arrows"
+    desc-3: "30% Misc. items & Negative effects"
     prefix: "[<light_purple>Lottery</light_purple>] "
     item-lore: "- <gold>Lottery prize</gold>"
     announce:
@@ -591,9 +642,24 @@ items:
   gold-digger-chestplate:
     name: "<aqua>Luminous Warning Shirt</aqua>"
     desc-1: "- <red>Bound item for Gold Diggers</red>"
+  lightbringer-helmet:
+    name: "<aqua>Sacred Halo</aqua>"
+    desc-1: "- <red>Bound item for Lightbringers</red>"
   darkbringer-boots:
     name: "<aqua>Dark Crawler</aqua>"
     desc-1: "- <red>Bound item for Darkbringers</red>"
+  illusionist-helmet:
+    name: "<obf><aqua>Helmet of Illusion</aqua></obf>"
+    desc-1: "- <red>Bound item for Illusionists</red>"
+  illusionist-chestplate:
+    name: "<obf><aqua>Chestplate of Illusion</aqua></obf>"
+    desc-1: "- <red>Bound item for Illusionists</red>"
+  illusionist-leggings:
+    name: "<obf><aqua>Leggings of Illusion</aqua></obf>"
+    desc-1: "- <red>Bound item for Illusionists</red>"
+  illusionist-boots:
+    name: "<obf><aqua>Boots of Illusion</aqua></obf>"
+    desc-1: "- <red>Bound item for Illusionists</red>"
   fairy-elytra:
     name: "<aqua>Broken Wings</aqua>"
     desc-1: "- <red>Bound item for Fairies</red>"
@@ -687,7 +753,6 @@ items:
 
 tools:
   cancel: "Leave Editor"
-  core: "Core"
   join-green: "Green Join Platform"
   join-red: "Red Join Platform"
   join-spectator: "Spectator Join Platform"
@@ -695,11 +760,20 @@ tools:
   rest-area: "Rest Area"
   spawnpoints: "Spawnpoint"
   start-button: "Start Button"
-  woods: "Woods"
   ores: "Ores"
   diamonds: "Diamonds"
-  shops: "Villagers"
+  map-core: "Core"
+  map-woods: "Woods"
+  map-shops: "Villagers"
   mission: "Mission Center"
+  arena-spawn: "Arena Spawn"
+  arena-core: "Infinite Core"
+  arena-source: "Clone Source"
+  arena-destin: "Clone Destination"
+  arena-shops: "Shops"
+  arena-woods: "Woods"
+  item-giver: "Item Supplier"
+  item-enchanter: "Item Enchanter"
 
 missions:
   chicken:
@@ -842,6 +916,16 @@ missions:
   free-lottery:
     title: "<yellow>Happy Lottery Day</yellow>"
     desc: "Free 8 lottery cores for each player"
+  silverfishes:
+    title: "<yellow>Bug of Chaos Invade</yellow>"
+    desc: "Kill the bugs for a lot of Mysterious Relic, but don't fall for the chaos!"
+    bar: "<yellow>Bug of Chaos: <time></yellow>"
+    silverfish: "<yellow>Bug of Chaos</yellow>"
+  blind-hunter:
+    title: "<yellow>Blind Hunter</yellow>"
+    desc: "A blind hunter appears in the central and will fire shots in the direction of any sound!"
+    boss-bar: "<yellow>Blind Hunter</yellow>"
+    hunter: "<yellow>Blind Hunter</yellow>"
 
 roles:
   default:
@@ -910,7 +994,7 @@ roles:
     feature-2: "Receives 20 free arrows each phase"
     item:
       name: "<aqua>Storm Crossbow</aqua>"
-      detail: "Piercing II crossbow"
+      detail: "Quick Charge II crossbow"
     skill:
       name: "Hunter Trap"
       desc-1: "<dark_purple>Places a trap (Max 3 at a time)</dark_purple>"
@@ -1081,14 +1165,17 @@ roles:
       detail: "Respiration I breeze rod"
     skill:
       name: "Hunger Stealing"
-      desc-1: "<dark_purple>Steal food level from players within 5 blocks</dark_purple>"
-      desc-2: "<dark_purple>Gains Regeneration IV (2s) & Weakness II (10s)</dark_purple>"
-      desc-3: "<dark_purple>Gains extra effect based on absorbed players count:</dark_purple>"
-      desc-4: "<dark_purple>- For each teammate: 5s Resistance (Max: IV)</dark_purple>"
-      desc-5: "<dark_purple>- For each enemy: 5s Speed (Max: IV)</dark_purple>"
+      desc-1: "<dark_purple>In 10s, steal food level from players within 6 blocks</dark_purple>"
+      desc-2: "<dark_purple>or players with line of sight within 12 blocks with straw</dark_purple>"
+      desc-3: "<dark_purple>Gains Regeneration IV (2s) & Weakness II (2s)</dark_purple>"
+      desc-4: "<dark_purple>Gains extra effect based on absorbed players count:</dark_purple>"
+      desc-5: "<dark_purple>- For each teammate: 1s Resistance +I (Max: IV)</dark_purple>"
+      desc-6: "<dark_purple>- For each enemy: 1s Speed +I (Max: IV)</dark_purple>"
+      desc-7: "<dark_purple>The one stolen gets Slowness (1s)</dark_purple>"
       announce: "<player> used <yellow><role></yellow>'s skill, started absorbing food levels!"
       not-hungry: "<red>You're full right now!</red>"
       no-target: "<red>No absorb target!</red>"
+      all-drained: "<red>Targets are all too hungry to drain from!</red>"
       stolen: "<red>Your saturation is stolen by <player>!</red>"
       bossbar: "<light_purple>You have <time>s left to absorb food levels</light_purple>"
     eat-warning: "<red>You can't eat food!</red>"
@@ -1190,7 +1277,7 @@ roles:
       announce: "<player> used <yellow><role></yellow>'s skill, started flying!"
   darkbringer:
     name: "Darkbringer"
-    desc-1: "<gold>The person you fear most in the darkness</gold>"
+    desc-1: "<gold>The one you fear the most in the darkness</gold>"
     feature-1: "Gains Resistence I when light level is less than 7"
     feature-2: "Gains Darkness I otherwise"
     item:
@@ -1202,11 +1289,31 @@ roles:
       desc-2: "<dark_purple>- 10s when you're in the dark</dark_purple>"
       desc-3: "<dark_purple>- 3s when not</dark_purple>"
       desc-4: "<dark_purple>Targeting the same enemy for 5 times (each within 15s)</dark_purple>"
-      desc-5: "<dark_purple>will release a sonic boom, dealing a fixed damage of 8 hearts</dark_purple>"
+      desc-5: "<dark_purple>Will release a sonic boom, dealing a fixed damage of 8 hearts</dark_purple>"
       desc-6: "<dark_purple>Upon releasing, there is an extra 100s cooldown</dark_purple>"
       announce: "<player> used <yellow><role></yellow>'s skill, darkened <target>! (<aqua><count></aqua>/<dark_aqua><max></dark_aqua>)"
       announce-boom: "<player> used <yellow><role></yellow>'s skill, trigger sonic boom to <target>!"
       no-target: "<red>No target to darken!</red>"
+  lightbringer:
+    name: "Lightbringer"
+    desc-1: "<gold>The one you revere the most in the pure light</gold>"
+    feature-1: "Gains Speed I when light level > 7"
+    feature-2: "Gains Mining Fatigue I & Weakness I otherwise"
+    feature-3: "Enemies within 5 blocks are forced out of invisibility"
+    item:
+      name: "<aqua>Prism of Holy Light</aqua>"
+      detail: "Flame II Glowstone Dust"
+    skill:
+      name: "Dazzling Holy Light"
+      desc-1: "<dark_purple>Inflicts Blindness I and Glowing on all enemies within 10 blocks</dark_purple>"
+      desc-2: "<dark_purple>- 6s when you're in the lights</dark_purple>"
+      desc-3: "<dark_purple>- 2s otherwise</dark_purple>"
+      desc-4: "<dark_purple>If the same target is struck 3 times within 30 seconds</dark_purple>"
+      desc-5: "<dark_purple>Will deal 5 hearts of damage and igniting the target for 15 seconds</dark_purple>"
+      desc-6: "<dark_purple>After triggering, there is an extra 60s cooldown</dark_purple>"
+      announce: "<player> used <yellow><role></yellow>'s skill, lightened <target>! (<aqua><count></aqua>/<dark_aqua><max></dark_aqua>)"
+      announce-judgement: "<player> used <yellow><role></yellow>'s skill, trigger judgement to <target>!"
+      no-target: "<red>No enemies nearby to target!</red>"
   farmer:
     name: "Farmer"
     desc-1: "<gold>Why fight? Growing crops is so much fun!</gold>"
@@ -1216,10 +1323,30 @@ roles:
       detail: "Fortune III iron hoe"
     skill:
       name: "Meal Time"
-      desc-1: "<dark_purple>Apply the food held in offhand evenly among teammates within 10 blocks.</dark_purple>"
+      desc-1: "<dark_purple>Apply the food held in offhand evenly among teammates within 15 blocks.</dark_purple>"
       announce: "<player> used <yellow><role></yellow>'s skill, fed teammates!"
       no-material: "<red>Invalid off-hand item!</red>"
       all-full: "<red>All your teammates are full!</red>"
+  illusionist:
+    name: "Illusionist"
+    desc-1: "<gold>A master of illusion and reality, no one can see through his tricks!</gold>"
+    feature-1: "Forever Jump Boost I"
+    item:
+      name: "<aqua>Illusion Feather</aqua>"
+      detail: "Feather Falling III feather"
+    skill:
+      name: "Clones of Illusion"
+      desc-1: "<dark_purple>Locks onto the nearest enemy within 15 blocks</dark_purple>"
+      desc-2: "<dark_purple>Spawns a ring of 8 clones within a 3-block radius of the target; clones vanish automatically after 10s</dark_purple>"
+      desc-3: "<dark_purple>The Illusionist takes the place of one of the clones.</dark_purple>"
+      desc-4: "<dark_purple>If a clone is attacked, it vanishes instantly and deals 2 hearts of spike damage to the attacker</dark_purple>"
+      desc-5: "<dark_purple>If the Illusionist is attacked, all clones are destroyed;</dark_purple>"
+      desc-6: "<dark_purple>the Illusionist suffers Weakness I effect for a duration proportional to the number of remaining clones</dark_purple>"
+      desc-7: "<dark_purple>Use the Illusion Feather to ignite a random clone within 15 blocks (1s cooldown)</dark_purple>"
+      desc-8: "<dark_purple>When a clone is ignited, it leaves behind a Wind Blast effect, inflicting Slowness II and Darkness for 5s on enemies within 3 blocks</dark_purple>"
+      announce: "<player> used the <yellow><role></yellow> skill, cloned themself!"
+      no-target: "<red>No enemies within 15 blocks!</red>"
+      no-space: "<red>There's no space for clones!</red>"
 
 advancement:
   tab: "Destroy The Core"

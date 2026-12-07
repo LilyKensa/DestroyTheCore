@@ -188,7 +188,7 @@ public class KekkaiMasterRole extends Role {
       center.setAI(false);
       center.setSize(0);
       
-      DTC.game.teams.get(side).addEntity(center);
+      DTC.game.gameTeams.get(side).addEntity(center);
       center.setGlowing(true);
       
       center.customName(
@@ -247,7 +247,7 @@ public class KekkaiMasterRole extends Role {
         ev.getDrops().clear();
         ev.setDroppedExp(5);
         
-        kekkai.size = 0;
+        kekkai.duration = 0;
         
         for (Player p : Bukkit.getOnlinePlayers()) p.playSound(
           kekkai.loc,

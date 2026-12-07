@@ -9,6 +9,7 @@ import dev.huey.destroyTheCore.items.gadgets.SensorGen;
 import dev.huey.destroyTheCore.roles.*;
 import dev.huey.destroyTheCore.utils.LocUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
+import io.papermc.paper.event.entity.EntityLungeEvent;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.List;
 import net.kyori.adventure.text.TextComponent;
@@ -54,8 +55,11 @@ public class EventsManager implements Listener {
     if (checkPaused(ev, ev.getPlayer())) return;
     
     DTC.game.handleInteract(ev);
+    
     DTC.itemsManager.onPlayerInteract(ev);
     DTC.toolsManager.onPlayerInteract(ev);
+    
+    IllusionistRole.onRightClick(ev);
   }
   
   @EventHandler
@@ -113,6 +117,8 @@ public class EventsManager implements Listener {
     ) {
       DTC.game.handleLiquidFlow(ev);
     }
+    
+    DTC.arenaManager.onBlockFromTo(ev);
   }
   
   @EventHandler
@@ -142,12 +148,8 @@ public class EventsManager implements Listener {
   public void onPlayerTeleport(PlayerTeleportEvent ev) {
     if (checkPaused(ev, ev.getPlayer())) return;
     
-    if (!LocUtils.isSameWorld(ev.getFrom(), ev.getTo())) {
-      DTC.worldsManager.handlePlayerChangeWorld(
-        ev.getPlayer(),
-        ev.getTo().getWorld()
-      );
-    }
+    DTC.worldsManager.onPlayerTeleport(ev);
+    DTC.boardsManager.onPlayerTeleport(ev);
   }
   
   @EventHandler
@@ -295,6 +297,11 @@ public class EventsManager implements Listener {
   }
   
   @EventHandler
+  public void onEntityDamage(EntityDamageEvent ev) {
+    IllusionistRole.onEntityDamage(ev);
+  }
+  
+  @EventHandler
   public void onEntityDamageByEntity(EntityDamageByEntityEvent ev) {
     if (checkPaused(ev, ev.getDamager())) return;
     
@@ -314,6 +321,13 @@ public class EventsManager implements Listener {
   @EventHandler
   public void onBlockPistonRetract(BlockPistonRetractEvent ev) {
     DTC.game.handlePistonRetract(ev);
+  }
+  
+  @EventHandler
+  public void onEntityLunge(EntityLungeEvent ev) {
+    if (ev.getEntity() instanceof Player pl) {
+      DTC.game.handleLunge(pl, pl.getInventory().getItemInMainHand());
+    }
   }
   
   @EventHandler
@@ -371,5 +385,7 @@ public class EventsManager implements Listener {
         DTC.worldsManager.lobby
       )
     ) ev.setCancelled(true);
+    
+    DTC.arenaManager.onBlockPhysics(ev);
   }
 }

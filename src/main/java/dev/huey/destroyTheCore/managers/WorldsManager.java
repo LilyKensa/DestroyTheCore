@@ -13,6 +13,7 @@ import net.kyori.adventure.bossbar.BossBar;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
 
@@ -79,9 +80,10 @@ public class WorldsManager {
   public boolean isReady = false;
   public String mapName = "castle";
   
-  public World lobby, template, live;
+  public World lobby, template, live, arena;
   
   final NamespacedKey liveKey = new NamespacedKey(DTC.instance, "live");
+  final NamespacedKey arenaKey = new NamespacedKey(DTC.instance, "arena");
   BossBar templateWarningBar;
   
   /**
@@ -115,6 +117,10 @@ public class WorldsManager {
     return getOrCreate(liveKey);
   }
   
+  public World fetchArena() {
+    return getOrCreate(arenaKey);
+  }
+  
   public void init() {
     lobby = Bukkit.getWorlds().getFirst();
     
@@ -128,12 +134,15 @@ public class WorldsManager {
     lobby.setGameRule(GameRules.RESPAWN_RADIUS, 0);
     lobby.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
     lobby.setGameRule(GameRules.COMMAND_BLOCK_OUTPUT, false);
+    
+    openArena();
   }
   
-  public void clearLiveWorldPlayers() {
-    if (live == null) return;
+  public void clearPlayers(World world) {
+    if (world == null || world == lobby) return;
+    
     for (Player p : Bukkit.getOnlinePlayers()) {
-      if (p.getWorld().equals(live)) {
+      if (p.getWorld().equals(world)) {
         p.teleport(
           CoreUtils.def(
             DTC.game.lobby.spawn.toLoc(lobby),
@@ -154,7 +163,7 @@ public class WorldsManager {
       currentLive.removePluginChunkTickets(DTC.instance);
       
       if (currentLive.getPlayerCount() > 0) {
-        clearLiveWorldPlayers();
+        clearPlayers(currentLive);
         CoreUtils.setTickOut(this::deleteLive);
         return;
       }
@@ -218,17 +227,31 @@ public class WorldsManager {
     isReady = true;
   }
   
+  public void closeArena() {
+    clearPlayers(arena);
+    
+    arena.removePluginChunkTickets(DTC.instance);
+    Bukkit.unloadWorld(arena, true);
+    arena = null;
+  }
+  
+  public void openArena() {
+    arena = fetchArena();
+    
+    arena.addPluginChunkTicket(0, 0, DTC.instance);
+  }
+  
   /**
    * Resolves the world folder dynamically using Bukkit's configured container.
    */
-  private File resolveWorldFolder(NamespacedKey key) {
+  File resolveWorldFolder(NamespacedKey key) {
     return new File(
       lobby.getWorldFolder().getParentFile().getParentFile(),
       key.getNamespace() + File.separator + key.getKey()
     );
   }
   
-  private void deleteFolder(File folder) {
+  void deleteFolder(File folder) {
     if (folder == null || !folder.exists()) return;
     try {
       FileUtils.deleteDirectory(folder);
@@ -257,6 +280,15 @@ public class WorldsManager {
     else {
       pl.hideBossBar(templateWarningBar);
       DTC.boardsManager.show(pl);
+    }
+  }
+  
+  public void onPlayerTeleport(PlayerTeleportEvent ev) {
+    if (!LocUtils.isSameWorld(ev.getFrom(), ev.getTo())) {
+      DTC.worldsManager.handlePlayerChangeWorld(
+        ev.getPlayer(),
+        ev.getTo().getWorld()
+      );
     }
   }
 }

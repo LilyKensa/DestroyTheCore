@@ -48,7 +48,8 @@ public class CooldownCommand extends Subcommand {
     }
     else {
       target = pl;
-      PlayerUtils.prefixedBroadcast(
+      PlayerUtils.prefixedSend(
+        target,
         TextUtils.$(
           "commands.cooldown.made-self",
           List.of(Placeholder.component("player", PlayerUtils.getName(pl)))

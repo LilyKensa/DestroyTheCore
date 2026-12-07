@@ -18,6 +18,7 @@ import java.util.stream.Stream;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.TitlePart;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
@@ -57,6 +58,8 @@ public class RolesManager {
     FAIRY,
     FARMER,
     DARKBRINGER,
+    LIGHTBRINGER,
+    ILLUSIONIST,
     BOMBER
   }
   
@@ -81,13 +84,15 @@ public class RolesManager {
       new RangerRole(), // Lv 6
       new WandererRole(), // Lv 7
       new HackerRole(), // Lv 7
-      // new GamblerRole(), // Lv 8
-      // new MoleRole(), // Lv 8
-      new DarkbringerRole() // Lv 8
+      new IllusionistRole() // Lv 8
+      // new GamblerRole(),
+      // new MoleRole(),
+      // new LightbringerRole(),
+      // new DarkbringerRole(),
     ).collect(
       Collectors.toMap(r -> r.id, r -> r, (e, n) -> e, LinkedHashMap::new)
     );
-    
+      
     loadTranslations();
   }
   
@@ -101,10 +106,10 @@ public class RolesManager {
     setRole(pl, role, true);
   }
   
-  public void setRole(Player pl, Role role, boolean sendTitle) {
+  public void setRole(Player pl, Role role, boolean shouldNotify) {
     PlayerData data = DTC.game.getPlayerData(pl);
     
-    if (sendTitle) {
+    if (shouldNotify) {
       pl.sendTitlePart(
         TitlePart.TITLE,
         TextUtils.$("player.role-changed.title")
@@ -119,6 +124,19 @@ public class RolesManager {
           )
         )
       );
+      
+      pl.playSound(
+        pl.getLocation(),
+        Sound.BLOCK_BELL_USE,
+        1,
+        1
+      );
+      pl.playSound(
+        pl.getLocation(),
+        Sound.BLOCK_BELL_RESONATE,
+        1,
+        1
+      );
     }
     
     data.setRole(role);
@@ -126,7 +144,7 @@ public class RolesManager {
     DTC.game.enforceDisplay(pl);
     DTC.boardsManager.refresh(pl);
     
-    if (!LocUtils.inLive(pl)) return;
+    if (!LocUtils.inLive(pl) && !LocUtils.inArenaWorld(pl)) return;
     
     PlayerInventory inv = pl.getInventory();
     

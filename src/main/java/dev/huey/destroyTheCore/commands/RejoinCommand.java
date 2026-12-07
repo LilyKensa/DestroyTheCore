@@ -41,5 +41,7 @@ public class RejoinCommand extends Subcommand {
     if (PlayerUtils.shouldHandle(pl)) pl.getInventory().clear();
     PlayerUtils.teleportToRestArea(pl);
     PlayerUtils.scheduleRespawn(pl);
+    
+    DTC.game.enforceRTScore(pl);
   }
 }

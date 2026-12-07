@@ -93,7 +93,7 @@ public class ConfigManager {
     public abstract void write();
   }
   
-  public Config config, stats, lobby, shops, map;
+  public Config config, stats, lobby, arena, shops, map;
   
   public void init() {
     ConfigurationSerialization.registerClass(Region.class);
@@ -102,7 +102,7 @@ public class ConfigManager {
     ConfigurationSerialization.registerClass(Pos.class);
     ConfigurationSerialization.registerClass(Game.LobbyPos.class);
     ConfigurationSerialization.registerClass(Game.MapPos.class);
-    ConfigurationSerialization.registerClass(Game.Shop.class);
+    ConfigurationSerialization.registerClass(ShopsManager.Shop.class);
     
     config = new Config("config.yml") {
       @Override
@@ -169,14 +169,15 @@ public class ConfigManager {
     shops = new Config("shops.yml") {
       @Override
       public void read() {
-        DTC.game.shops = CoreUtils.listLoader(Game.Shop.class).apply(
-          config.get("shops")
-        );
+        DTC.shopsManager.shops = CoreUtils.listLoader(ShopsManager.Shop.class)
+          .apply(
+            config.get("shops")
+          );
       }
       
       @Override
       public void write() {
-        config.set("shops", DTC.game.shops);
+        config.set("shops", DTC.shopsManager.shops);
       }
     };
     lobby = new Config("lobby.yml") {
@@ -188,6 +189,17 @@ public class ConfigManager {
       @Override
       public void write() {
         config.set("locations", DTC.game.lobby);
+      }
+    };
+    arena = new Config("arena.yml") {
+      @Override
+      public void read() {
+        DTC.game.arena = (Game.ArenaPos) config.get("locations");
+      }
+      
+      @Override
+      public void write() {
+        config.set("locations", DTC.game.arena);
       }
     };
     
@@ -217,6 +229,7 @@ public class ConfigManager {
     stats.load();
     shops.load();
     lobby.load();
+    arena.load();
     map.load();
     
     DTC.toolsManager.refresh();
@@ -227,6 +240,7 @@ public class ConfigManager {
     stats.save();
     shops.save();
     lobby.save();
+    arena.save();
     map.save();
   }
   

@@ -91,6 +91,7 @@ public class DarkbringerRole extends Role {
       }
     );
     addSkill(10 * 20, 10);
+    addLevelReq(8);
   }
   
   @Override

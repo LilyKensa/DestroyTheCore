@@ -30,6 +30,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 import xyz.xenondevs.invui.Click;
 import xyz.xenondevs.invui.gui.Gui;
@@ -258,6 +259,16 @@ public class Role {
     item.editMeta(meta -> {
       meta.setUnbreakable(true);
       
+      CustomModelDataComponent cmd = meta.getCustomModelDataComponent();
+      cmd.setStrings(
+        List.of(
+          "dtc:%s_exclusive_item".formatted(
+            this.id.name().toLowerCase()
+          )
+        )
+      );
+      meta.setCustomModelDataComponent(cmd);
+      
       meta.displayName(itemName);
       meta.lore(
         List.of(
@@ -381,6 +392,25 @@ public class Role {
       }
     }
     
+    String boundLineType = "first";
+    for (ItemsManager.ItemKey itemKey : new ItemsManager.ItemKey[]{
+      defHelmet(),
+      defChestplate(),
+      defLeggings(),
+      defBoots(),
+    }) {
+      ItemGen gen = DTC.itemsManager.gens.get(itemKey);
+      
+      if (!gen.id.name().startsWith("STARTER")) {
+        combinedLore.add(
+          TextUtils.$(
+            "role.desc.bound-armor." + boundLineType,
+            List.of(Placeholder.component("desc", gen.name))
+          )
+        );
+      }
+    }
+    
     if (itemName != null) {
       combinedLore.add(
         TextUtils.$(
@@ -448,6 +478,12 @@ public class Role {
     gui.closeForAllViewers();
     
     if (LocUtils.inLive(pl)) {
+      pl.playSound(
+        pl.getLocation(),
+        Sound.ENTITY_EXPERIENCE_ORB_PICKUP,
+        1,
+        1
+      );
       PlayerUtils.broadcast(
         TextUtils.$(
           "items.choose-role.announce",
@@ -480,7 +516,6 @@ public class Role {
         1,
         1
       );
-      
       DTC.rolesManager.setRole(pl, this, false);
     }
     else {

@@ -4,6 +4,7 @@ import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.bases.Role;
 import dev.huey.destroyTheCore.managers.RolesManager;
+import dev.huey.destroyTheCore.utils.LocUtils;
 import java.util.HashMap;
 import java.util.Map;
 import org.bukkit.Material;
@@ -33,11 +34,13 @@ public class PlayerData implements HasStats {
   public int quizQuota = 10;
   public int lotteryShift = 0;
   public int killStreak = 0;
+  public int diedAt = -1;
   public int respawnAt = -1;
   public int attackedCoreAt = -1;
   public int rightClickedAt = -1;
   public boolean clearedInv = false;
   public boolean skillReloadedMessage = true;
+  public boolean previewing = false;
   
   public int kills = 0, deaths = 0;
   public int coreAttacks = 0;
@@ -94,6 +97,7 @@ public class PlayerData implements HasStats {
   
   public void kill() {
     alive = false;
+    diedAt = DTC.ticksManager.ticksCount;
     addDeath();
   }
   
@@ -123,6 +127,7 @@ public class PlayerData implements HasStats {
   }
   
   public boolean isGaming() {
-    return alive && side != Game.Side.SPECTATOR;
+    return LocUtils.inArena(owner) ||
+      (alive && side != Game.Side.SPECTATOR);
   }
 }

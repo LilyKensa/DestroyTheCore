@@ -1,8 +1,8 @@
 package dev.huey.destroyTheCore.commands;
 
 import dev.huey.destroyTheCore.DTC;
-import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.bases.Subcommand;
+import dev.huey.destroyTheCore.managers.ShopsManager;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
 import dev.huey.destroyTheCore.utils.TextUtils;
 import java.util.List;
@@ -32,14 +32,14 @@ public class DebugCommand extends Subcommand {
           return;
         }
         
-        for (Game.VillagerData vd : DTC.game.villagers) {
+        for (ShopsManager.VillagerData vd : DTC.game.villagers) {
           Villager v = vd.villager();
           v.setInvulnerable(false);
           v.kill();
         }
         DTC.game.villagers.clear();
         
-        DTC.game.summonShopVillagers();
+        DTC.shopsManager.summonShopVillagers(DTC.game.shopPos);
         
         PlayerUtils.prefixedSend(pl, TextUtils.$("commands.debug.good"));
       }

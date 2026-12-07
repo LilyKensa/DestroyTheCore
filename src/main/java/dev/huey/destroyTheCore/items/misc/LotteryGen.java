@@ -65,13 +65,12 @@ public class LotteryGen extends UsableItemGen {
       public void run() {
         if (age == 20) {
           int totalChance = 0;
-          if (percentage < (totalChance += 30)) {
+          if (percentage < (totalChance += 25)) {
             data.lotteryShift += 2;
             giveTreasure(pl);
             color = Color.ORANGE;
           }
-          else if (percentage < (totalChance += 40)) {
-            data.lotteryShift += 1;
+          else if (percentage < (totalChance += 45)) {
             giveNormal(pl);
             color = Color.FUCHSIA;
           }
@@ -154,12 +153,8 @@ public class LotteryGen extends UsableItemGen {
       
       if (
         !lore.isEmpty() &&
-          (lore
-            .getLast() instanceof TextComponent lastLore) &&
-          !lastLore.content()
-            .startsWith(
-              "-"
-            )
+          (lore.getLast() instanceof TextComponent lastLore) &&
+          !lastLore.content().startsWith("-")
       ) lore.add(Component.empty());
       lore.add(TextUtils.$("items.lottery.item-lore"));
       
@@ -185,8 +180,9 @@ public class LotteryGen extends UsableItemGen {
           Placeholder.component(
             "item",
             item.effectiveName().colorIfAbsent(
-              item.getItemMeta().hasRarity() ? item.getItemMeta().getRarity()
-                .color() : NamedTextColor.WHITE
+              item.getItemMeta().hasRarity()
+                ? item.getItemMeta().getRarity().color()
+                : NamedTextColor.WHITE
             )
           ),
           Placeholder.component("amount", Component.text(item.getAmount()))
@@ -208,9 +204,7 @@ public class LotteryGen extends UsableItemGen {
   }
   
   ItemStack getCustomItem(ItemsManager.ItemKey key, int amount) {
-    ItemStack item = DTC.itemsManager.gens.get(key).getItem();
-    item.setAmount(amount);
-    return item;
+    return DTC.itemsManager.gens.get(key).getItem(amount);
   }
   
   ItemStack getCustomItem(ItemsManager.ItemKey key) {
@@ -227,20 +221,22 @@ public class LotteryGen extends UsableItemGen {
         getCustomItem(ItemsManager.ItemKey.GOD_LEGGINGS),
         getCustomItem(ItemsManager.ItemKey.GOD_BOOTS),
         getCustomItem(ItemsManager.ItemKey.TRIDENT),
-        new ItemStack(Material.TNT),
         getCustomItem(ItemsManager.ItemKey.ABSORPTION_POTION),
-        new ItemStack(Material.TOTEM_OF_UNDYING),
+        getCustomItem(ItemsManager.ItemKey.INVIS_POTION),
         getCustomItem(ItemsManager.ItemKey.DAMAGE_ASSIST),
         getCustomItem(ItemsManager.ItemKey.LEVI_STICK),
         getCustomItem(ItemsManager.ItemKey.INK_ASSIST),
         getCustomItem(ItemsManager.ItemKey.ABSORPTION_HELMET),
+        getCustomItem(ItemsManager.ItemKey.DIVING_HELMET),
         getCustomItem(ItemsManager.ItemKey.ASSIGN_RESPAWN_TIME, 3),
-        new ItemStack(Material.ENCHANTED_GOLDEN_APPLE),
-        new ItemStack(Material.EXPERIENCE_BOTTLE, 64),
         // getCustomItem(ItemsManager.ItemKey.NETHERITE_SWORD),
         // getCustomItem(ItemsManager.ItemKey.NETHERITE_AXE),
-        new ItemStack(Material.NETHERITE_SWORD, 1),
-        new ItemStack(Material.NETHERITE_AXE, 1),
+        new ItemStack(Material.NETHERITE_SWORD),
+        new ItemStack(Material.NETHERITE_AXE),
+        new ItemStack(Material.TNT),
+        new ItemStack(Material.TOTEM_OF_UNDYING),
+        new ItemStack(Material.ENCHANTED_GOLDEN_APPLE),
+        new ItemStack(Material.EXPERIENCE_BOTTLE, 64),
         new ItemStack(Material.GOLDEN_APPLE, 10),
         new ItemStack(Material.COBWEB, 5),
         new ItemStack(Material.VEX_SPAWN_EGG, 3),
@@ -266,13 +262,13 @@ public class LotteryGen extends UsableItemGen {
         new ItemStack(Material.GOLD_INGOT, 15),
         new ItemStack(Material.IRON_INGOT, 30),
         new ItemStack(Material.COOKED_BEEF, 16),
-        new ItemStack(Material.PUFFERFISH_BUCKET, 1),
-        getCustomItem(ItemsManager.ItemKey.INVIS_POTION),
+        new ItemStack(Material.PUFFERFISH_BUCKET),
         new ItemStack(Material.SPONGE),
         new ItemStack(Material.EXPERIENCE_BOTTLE, 32),
         new ItemStack(Material.FIREWORK_ROCKET, 2),
         new ItemStack(Material.DIAMOND),
-        new ItemStack(Material.SPECTRAL_ARROW, 16)
+        new ItemStack(Material.SPECTRAL_ARROW, 16),
+        getCustomItem(ItemsManager.ItemKey.DRUG_POTION)
       )
     );
   }
@@ -349,10 +345,12 @@ public class LotteryGen extends UsableItemGen {
     Pair.of(
       2,
       pl -> {
-        for (int i = 0; i < 9; ++i) pl.getInventory().setItem(
-          i,
-          new ItemStack(Material.ROTTEN_FLESH)
-        );
+        for (int i = 0; i < 9; ++i) {
+          pl.getInventory().setItem(
+            i,
+            new ItemStack(Material.ROTTEN_FLESH)
+          );
+        }
         
         announce(
           TextUtils.$(

@@ -16,6 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 
 public class RoyalRole extends Role {
+  
   public RoyalRole() {
     super(RolesManager.RoleType.ASSISTANCE, RolesManager.RoleKey.ROYAL);
     addIcon(Material.GOLDEN_HELMET);

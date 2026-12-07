@@ -15,6 +15,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
@@ -93,11 +94,11 @@ public class CoreUtils {
   }
   
   static public void dyeTeamColor(ItemStack item, Game.Side side) {
-    item.editMeta(uncastedMeta -> {
-      LeatherArmorMeta meta = (LeatherArmorMeta) uncastedMeta;
-      
-      meta.setColor(side.dyeColor);
-      meta.addItemFlags(ItemFlag.HIDE_DYE);
+    item.editMeta(meta -> {
+      if (meta instanceof LeatherArmorMeta leatherArmorMeta) {
+        leatherArmorMeta.setColor(side.dyeColor);
+        leatherArmorMeta.addItemFlags(ItemFlag.HIDE_DYE);
+      }
     });
   }
   
@@ -196,5 +197,12 @@ public class CoreUtils {
   
   static public void breakBlock(Block block) {
     breakBlock(block, true);
+  }
+  
+  public static void copyBlock(Block source, Block target) {
+    target.setBlockData(source.getBlockData().clone(), false);
+    
+    BlockState copiedState = source.getState().copy(target.getLocation());
+    copiedState.update(true, false);
   }
 }

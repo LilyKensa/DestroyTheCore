@@ -18,28 +18,28 @@ import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 public class ConstructorRole extends Role {
   
-  static final ItemStack dummyAxe = new ItemStack(Material.NETHERITE_AXE);
-  
   static public void onBlockBreak(Player pl, Block block) {
     if (
-      DTC.game.getPlayerData(
-        pl
-      ).role.id != RolesManager.RoleKey.CONSTRUCTOR
+      DTC.game.getPlayerData(pl).role.id != RolesManager.RoleKey.CONSTRUCTOR
     ) return;
     
-    if (block.isPreferredTool(dummyAxe)) {
-      if (
-        Stream.of(Tag.PLANKS, Tag.WOODEN_SLABS, Tag.WOODEN_STAIRS).anyMatch(
-          t -> t.isTagged(block.getType())
-        )
-      ) {
+    boolean isPlanks = Stream.of(
+      Tag.PLANKS,
+      Tag.WOODEN_SLABS,
+      Tag.WOODEN_STAIRS
+    )
+      .anyMatch(t -> t.isTagged(block.getType()));
+    boolean isOtherWood = Stream.of(Tag.LOGS, Tag.TRAPDOORS)
+      .anyMatch(t -> t.isTagged(block.getType()));
+    
+    if (isPlanks || isOtherWood) {
+      if (isPlanks) {
         PlayerUtils.addPassiveEffect(
           pl,
           PotionEffectType.HASTE,
@@ -160,7 +160,11 @@ public class ConstructorRole extends Role {
       public void run() {
         for (Vector vec : skillPlacePos.get(step)) {
           Location loc = startLoc.clone().add(vec);
-          if (loc.getBlock().isCollidable()) continue;
+          Block block = loc.getBlock();
+          if (
+            block.isCollidable() ||
+              LocUtils.inArenaSafeArea(block.getLocation())
+          ) continue;
           
           if (DTC.game.map.restArea != null) {
             for (
@@ -177,7 +181,7 @@ public class ConstructorRole extends Role {
             }
           }
           
-          loc.getBlock().setType(Material.OAK_PLANKS);
+          block.setType(Material.OAK_PLANKS);
           
           ParticleUtils.cloud(loc);
         }

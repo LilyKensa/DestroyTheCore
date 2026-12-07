@@ -48,7 +48,8 @@ public class CommandsManager implements TabCompleter, CommandExecutor {
       new CooldownCommand(),
       new SettingsCommand(),
       new DebugCommand(),
-      new StartCommand()
+      new StartCommand(),
+      new ArenaCommand()
     );
   }
   

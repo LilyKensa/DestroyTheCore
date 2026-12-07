@@ -8,21 +8,18 @@ import dev.huey.destroyTheCore.utils.TextUtils;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
 
 public class ChooseRoleGen extends UsableItemGen {
   
   public ChooseRoleGen() {
-    super(ItemsManager.ItemKey.CHOOSE_ROLE, Material.WRITABLE_BOOK);
+    super(ItemsManager.ItemKey.CHOOSE_ROLE, Material.ENCHANTED_BOOK);
   }
   
   @Override
-  public void computeMeta(ItemMeta uncastedMeta) {
-    BookMeta meta = (BookMeta) uncastedMeta;
-    
-    meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
+  public void computeMeta(ItemMeta meta) {
+    meta.setItemModel(Material.WRITABLE_BOOK.getKey());
   }
   
   @Override

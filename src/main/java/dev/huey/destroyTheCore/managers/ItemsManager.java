@@ -1,5 +1,6 @@
 package dev.huey.destroyTheCore.managers;
 
+import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.bases.ItemGen;
 import dev.huey.destroyTheCore.bases.itemGens.AssistItemGen;
 import dev.huey.destroyTheCore.bases.itemGens.ProjItemGen;
@@ -11,14 +12,8 @@ import dev.huey.destroyTheCore.items.assistance.SkillCooldownAssistGen;
 import dev.huey.destroyTheCore.items.fragments.PlaceholderGen;
 import dev.huey.destroyTheCore.items.fragments.SoulGen;
 import dev.huey.destroyTheCore.items.gadgets.*;
-import dev.huey.destroyTheCore.items.gui.CosmeticsEntryGen;
-import dev.huey.destroyTheCore.items.gui.PreviewMapEntryGen;
-import dev.huey.destroyTheCore.items.gui.RoleSelectorGen;
-import dev.huey.destroyTheCore.items.gui.SpectatorTeleporterGen;
-import dev.huey.destroyTheCore.items.misc.AbsorptionPotionGen;
-import dev.huey.destroyTheCore.items.misc.InvisPotionGen;
-import dev.huey.destroyTheCore.items.misc.LotteryGen;
-import dev.huey.destroyTheCore.items.misc.WitchcraftGen;
+import dev.huey.destroyTheCore.items.gui.*;
+import dev.huey.destroyTheCore.items.misc.*;
 import dev.huey.destroyTheCore.items.projectiles.IceArrowGen;
 import dev.huey.destroyTheCore.items.projectiles.PoisonArrowGen;
 import dev.huey.destroyTheCore.items.projectiles.WeaknessArrowGen;
@@ -27,11 +22,15 @@ import dev.huey.destroyTheCore.items.starter.*;
 import dev.huey.destroyTheCore.items.tokens.*;
 import dev.huey.destroyTheCore.items.wands.LeviStickGen;
 import dev.huey.destroyTheCore.items.weapons.*;
+import dev.huey.destroyTheCore.records.PlayerData;
+import dev.huey.destroyTheCore.utils.CoreUtils;
 import dev.huey.destroyTheCore.utils.PlayerUtils;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -42,6 +41,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 public class ItemsManager {
@@ -60,6 +60,7 @@ public class ItemsManager {
     GOD_BOOTS,
     ABSORPTION_HELMET,
     SHAME_CHESTPLATE,
+    DIVING_HELMET,
     // Weapons
     TRIDENT,
     NETHERITE_SWORD,
@@ -103,6 +104,7 @@ public class ItemsManager {
     // Misc
     ABSORPTION_POTION,
     INVIS_POTION,
+    DRUG_POTION,
     LOTTERY,
     WITCHCRAFT,
     // Fragments
@@ -113,6 +115,9 @@ public class ItemsManager {
     SPECTATOR_TELEPORTER,
     COSMETICS_ENTRY,
     PREVIEW_MAP_ENTRY,
+    RETURN_TO_LOBBY,
+    GAME_MENU,
+    ARENA_ENTRY,
     // Roles
     GOLD_DIGGER_CHESTPLATE,
     RANGER_HELMET,
@@ -122,7 +127,12 @@ public class ItemsManager {
     MOLE_BOOTS,
     ROYAL_HELMET,
     FAIRY_ELYTRA,
-    DARKBRINGER_BOOTS
+    DARKBRINGER_BOOTS,
+    LIGHTBRINGER_HELMET,
+    ILLUSIONIST_HELMET,
+    ILLUSIONIST_CHESTPLATE,
+    ILLUSIONIST_LEGGINGS,
+    ILLUSIONIST_BOOTS
   }
   
   /** Filter item-gens by type */
@@ -155,10 +165,11 @@ public class ItemsManager {
       new StarterBootsGen(),
       new AbsorptionHelmetGen(),
       new ShameChestplateGen(),
+      new DivingHelmetGen(),
       // Weapons
       new TridentGen(),
-      new SwordGen(),
-      new AxeGen(),
+      // new SwordGen(),
+      // new AxeGen(),
       new StarterSwordGen(),
       new KbStickGen(),
       // Assists
@@ -198,6 +209,7 @@ public class ItemsManager {
       // Misc
       new AbsorptionPotionGen(),
       new InvisPotionGen(),
+      new DrugPotionGen(),
       new LotteryGen(),
       new WitchcraftGen(),
       // Fragments
@@ -208,6 +220,9 @@ public class ItemsManager {
       new SpectatorTeleporterGen(),
       new CosmeticsEntryGen(),
       new PreviewMapEntryGen(),
+      new ReturnToLobbyGen(),
+      new GameMenuGen(),
+      new ArenaEntryGen(),
       // Roles
       new GoldDiggerChestplateGen(),
       new RangerHelmetGen(),
@@ -217,8 +232,20 @@ public class ItemsManager {
       new MoleBootsGen(),
       new RoyalHelmetGen(),
       new FairyElytra(),
-      new DarkbringerBoots()
-    ).collect(Collectors.toMap(ci -> ci.id, ci -> ci));
+      new DarkbringerBoots(),
+      new LightbringerHelmetGen(),
+      new IllusionistHelmetGen(),
+      new IllusionistChestplateGen(),
+      new IllusionistLeggingsGen(),
+      new IllusionistBootsGen()
+    ).collect(
+      Collectors.toMap(
+        gen -> gen.id,
+        gen -> gen,
+        (old, neo) -> neo,
+        LinkedHashMap::new
+      )
+    );
     
     usableGens = filterGens(UsableItemGen.class);
     assistGens = filterGens(AssistItemGen.class);
@@ -246,11 +273,11 @@ public class ItemsManager {
   }
   
   public boolean isTrash(ItemStack item) {
-    return isGen(item) && getGen(item).isTrash();
+    return isGen(item) && extractGen(item).isTrash();
   }
   
-  /** Get an instance of a item-gen */
-  public ItemGen getGen(ItemStack item) {
+  /** Extract an item-gen from an item stack */
+  public ItemGen extractGen(ItemStack item) {
     if (!isGen(item)) return null;
     
     String id = item.getItemMeta().getPersistentDataContainer().get(
@@ -294,10 +321,8 @@ public class ItemsManager {
   public void onPlayerInteract(PlayerInteractEvent ev) {
     if (
       ev.getHand() != EquipmentSlot.HAND ||
-        !(ev
-          .getAction() == Action.RIGHT_CLICK_AIR ||
-          ev
-            .getAction() == Action.RIGHT_CLICK_BLOCK)
+        !(ev.getAction() == Action.RIGHT_CLICK_AIR ||
+          ev.getAction() == Action.RIGHT_CLICK_BLOCK)
     ) return;
     
     Player pl = ev.getPlayer();
@@ -322,7 +347,7 @@ public class ItemsManager {
     Item itemEntity = ev.getItemDrop();
     ItemStack item = itemEntity.getItemStack();
     if (isGen(item)) {
-      ItemGen gen = getGen(item);
+      ItemGen gen = extractGen(item);
       if (gen.isTrash()) {
         itemEntity.remove();
       }
@@ -339,14 +364,33 @@ public class ItemsManager {
     }
     
     for (Player p : PlayerUtils.all()) {
+      PlayerData d = DTC.game.getPlayerData(p);
       PlayerInventory inv = p.getInventory();
       ItemStack[] list = inv.getContents();
+      
       for (int i = 0; i < list.length; ++i) {
         ItemStack item = list[i];
-        if (item == null || !isGen(item)) continue;
+        if (item == null) continue;
         
-        ItemStack replacement = getGen(item).getItem(item.getAmount());
-        inv.setItem(i, replacement);
+        if (isGen(item)) {
+          ItemGen gen = extractGen(item);
+          ItemStack neoItem = gen.getItem(item.getAmount());
+          
+          if (
+            neoItem.getItemMeta() instanceof LeatherArmorMeta &&
+              gen.id.name().startsWith("STARTER")
+          ) {
+            CoreUtils.dyeTeamColor(neoItem, d.side);
+          }
+          
+          inv.setItem(i, neoItem);
+        }
+        else if (DTC.rolesManager.isExclusiveItem(item)) {
+          inv.setItem(i, d.role.getExclusiveItem());
+        }
+        else if (item.getType() == Material.KNOWLEDGE_BOOK) {
+          inv.setItem(i, d.role.getSkillItem());
+        }
       }
       
       p.updateInventory();

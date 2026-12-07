@@ -7,6 +7,7 @@ import com.comphenix.protocol.wrappers.BlockPosition;
 import dev.huey.destroyTheCore.DTC;
 import dev.huey.destroyTheCore.Game;
 import dev.huey.destroyTheCore.records.Pos;
+import dev.huey.destroyTheCore.records.Region;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import org.bukkit.*;
@@ -54,6 +55,32 @@ public class LocUtils {
     return inLobby(e.getLocation());
   }
   
+  static public boolean inArenaWorld(Location loc) {
+    return isSameWorld(loc.getWorld(), DTC.worldsManager.arena);
+  }
+  
+  static public boolean inArenaWorld(Entity e) {
+    return inArenaWorld(e.getLocation());
+  }
+  
+  static public boolean inArena(Location loc) {
+    Region reg = DTC.game.arena.cloneDestin;
+    if (reg == null) return false;
+    return inArenaWorld(loc) && reg.contains(Pos.of(loc));
+  }
+  
+  static public boolean inArena(Entity e) {
+    return inArena(e.getLocation());
+  }
+  
+  static public boolean inArenaSafeArea(Location loc) {
+    return inArenaWorld(loc) && !inArena(loc);
+  }
+  
+  static public boolean inArenaSafeArea(Entity e) {
+    return inArenaSafeArea(e.getLocation());
+  }
+  
   static public boolean inTemplate(Location loc) {
     return isSameWorld(loc.getWorld(), DTC.worldsManager.template);
   }
@@ -97,13 +124,6 @@ public class LocUtils {
       loc.getYaw(),
       loc.getPitch()
     );
-  }
-  
-  /**
-   * {@link #toBlockCenter}, but it's 0.25 up from the ground, instead of 0.5
-   */
-  static public Location toSpawnPoint(Location loc) {
-    return Pos.of(loc).spawnPoint().toLoc(loc.getWorld());
   }
   
   static public boolean closeEnough(Location target, Location source) {
@@ -203,6 +223,10 @@ public class LocUtils {
   
   static public boolean near(Pos a, Pos b, double dist) {
     return a.distSq(b) <= dist * dist;
+  }
+  
+  static public boolean near(Location a, Location b, double dist) {
+    return near(Pos.of(a), Pos.of(b), dist);
   }
   
   static public boolean near(Entity a, Entity b, double dist) {

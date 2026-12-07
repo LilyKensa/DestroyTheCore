@@ -12,6 +12,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -267,7 +268,7 @@ public class PlayerUtils {
   ) {
     for (ItemsManager.ItemKey key : keys) {
       pl.setCooldown(
-        DTC.itemsManager.gens.get(key).getItem().getType(),
+        DTC.itemsManager.gens.get(key).iconType,
         ticks
       );
     }
@@ -277,7 +278,7 @@ public class PlayerUtils {
     Player pl, List<ItemsManager.ItemKey> keys
   ) {
     return pl.getCooldown(
-      DTC.itemsManager.gens.get(keys.getFirst()).getItem().getType()
+      DTC.itemsManager.gens.get(keys.getFirst()).iconType
     );
   }
   
@@ -349,7 +350,20 @@ public class PlayerUtils {
     
     pl.setGameMode(GameMode.SURVIVAL);
     fullyHeal(pl);
-    pl.teleport(LocUtils.lobby(DTC.game.lobby.spawn));
+    
+    pl.teleport(LocUtils.lobby(DTC.game.lobby.spawn.spawnPoint()));
+  }
+  
+  static public void teleportToRestAreaCenter(Player pl) {
+    Location centerLoc = new Location(
+      DTC.worldsManager.live,
+      0.5,
+      DTC.game.map.restArea.getY(),
+      0.5,
+      0,
+      5
+    );
+    pl.teleport(centerLoc);
   }
   
   static public void teleportToRestArea(Player pl) {
@@ -358,10 +372,7 @@ public class PlayerUtils {
     if (
       DTC.game.getPlayerData(pl).side.equals(Game.Side.SPECTATOR)
     ) {
-      Location centerLoc = LocUtils.live(DTC.game.map.restArea);
-      centerLoc.setYaw(0);
-      centerLoc.setX(0);
-      pl.teleport(centerLoc);
+      teleportToRestAreaCenter(pl);
     }
     else {
       pl.teleport(
@@ -376,15 +387,31 @@ public class PlayerUtils {
   }
   
   static public void teleportToSpawnPoint(Player pl) {
-    pl.teleport(
-      LocUtils.live(
-        LocUtils.selfSide(
-          RandomUtils.pick(DTC.game.map.spawnpoints)
-            .spawnPoint(),
-          pl
+    if (LocUtils.inLive(pl)) {
+      pl.teleport(
+        LocUtils.live(
+          LocUtils.selfSide(
+            RandomUtils.pick(DTC.game.map.spawnpoints)
+              .spawnPoint(),
+            pl
+          )
         )
-      )
+      );
+    }
+    else if (LocUtils.inArenaWorld(pl)) {
+      teleportToArena(pl);
+    }
+    else {
+      backToLobby(pl);
+    }
+  }
+  
+  static public void teleportToArena(Player pl) {
+    pl.teleport(
+      DTC.game.arena.spawn.spawnPoint()
+        .toLoc(DTC.worldsManager.arena)
     );
+    DTC.game.enforceRTScore(pl);
   }
   
   static public void resetHunger(Player pl) {
@@ -443,8 +470,6 @@ public class PlayerUtils {
   
   /** Set the player as a spectator */
   static public void refreshSpectatorAbilities(Player pl, boolean state) {
-    if (!DTC.game.isPlaying) state = false;
-    
     boolean creativeAbility = state ||
       List.of(
         GameMode.CREATIVE,
@@ -454,26 +479,36 @@ public class PlayerUtils {
     pl.setInvisible(state);
     pl.setInvulnerable(state);
     pl.setAllowFlight(creativeAbility);
-    
-    ItemStack teleporterItem = DTC.itemsManager.gens.get(
-      ItemsManager.ItemKey.SPECTATOR_TELEPORTER
-    ).getItem();
-    
-    if (state) {
-      DTC.inventoriesManager.store(pl);
-      pl.getInventory().setItem(4, teleporterItem);
-    }
-    else {
-      pl.getInventory().remove(Material.ENDER_EYE);
-      DTC.inventoriesManager.restore(pl);
-    }
   }
   
   static public void refreshSpectatorAbilities(Player pl) {
     refreshSpectatorAbilities(
       pl,
-      DTC.game.getPlayerData(pl).side.equals(Game.Side.SPECTATOR)
+      DTC.game.checkSpectatorAction(pl)
     );
+  }
+  
+  static public void toggleSpectatorItems(Player pl, boolean state) {
+    ItemStack teleporterItem = DTC.itemsManager.gens.get(
+      ItemsManager.ItemKey.SPECTATOR_TELEPORTER
+    ).getItem();
+    
+    PlayerInventory inv = pl.getInventory();
+    
+    if (shouldHandle(pl)) {
+      if (state) {
+        DTC.inventoriesManager.store(pl);
+        inv.setItem(4, teleporterItem);
+      }
+      else {
+        pl.getInventory().remove(teleporterItem.getType());
+        DTC.inventoriesManager.restore(pl);
+      }
+    }
+  }
+  
+  static public void toggleSpectatorItems(Player pl) {
+    toggleSpectatorItems(pl, DTC.game.checkSpectatorAction(pl));
   }
   
   /** Apply potion effect, level is 1-based */
@@ -543,7 +578,7 @@ public class PlayerUtils {
   }
   
   static public void glow(LivingEntity pl, int ticks) {
-    addEffect(pl, PotionEffectType.GLOWING, ticks, 1, true, false);
+    addPassiveEffect(pl, PotionEffectType.GLOWING, ticks, 1);
   }
   
   /** Reduce respawn time process */
@@ -646,7 +681,8 @@ public class PlayerUtils {
     
     refreshSpectatorAbilities(pl);
     refreshAllSpectatorVisibilities();
-    if (data.side.equals(Game.Side.SPECTATOR)) return;
+    if (!LocUtils.inArenaWorld(pl) && data.side.equals(Game.Side.SPECTATOR))
+      return;
     
     pl.setCooldown(
       Material.KNOWLEDGE_BOOK,
@@ -657,14 +693,24 @@ public class PlayerUtils {
     );
     data.extraSkillReload = 0;
     
-    DTC.inventoriesManager.restore(pl);
-    CoreUtils.setTickOut(() -> giveEssentials(pl));
+    if (LocUtils.inLive(pl)) {
+      DTC.inventoriesManager.restore(pl);
+    }
+    CoreUtils.setTickOut(() -> {
+      giveEssentials(pl);
+      pl.getInventory().setHeldItemSlot(0);
+    });
     
     pl.setGameMode(GameMode.SURVIVAL);
     fullyHeal(pl);
     
-    teleportToSpawnPoint(pl);
-    LocUtils.breakNearbyBlocks(pl.getLocation(), 1, 3);
+    if (LocUtils.inArenaWorld(pl)) {
+      teleportToArena(pl);
+    }
+    else {
+      teleportToSpawnPoint(pl);
+      LocUtils.breakNearbyBlocks(pl.getLocation(), 1, 3);
+    }
   }
   
   static public void scheduleRespawn(Player pl) {
@@ -704,6 +750,10 @@ public class PlayerUtils {
           else if (waitTicks > 0) {
             DTC.quizManager.start(pl);
           }
+        }
+        
+        if (DTC.ticksManager.ticksCount - data.diedAt < 2 * 20) {
+          updateTitle = false;
         }
         
         if (waitTicks <= 0) {
@@ -846,24 +896,18 @@ public class PlayerUtils {
   }
   
   static public void giveLobbyItems(Player pl) {
-    pl.getInventory().setItem(
-      2,
-      DTC.itemsManager.gens.get(
-        ItemsManager.ItemKey.COSMETICS_ENTRY
-      ).getItem()
-    );
-    pl.getInventory().setItem(
-      4,
-      DTC.itemsManager.gens.get(
-        ItemsManager.ItemKey.ROLE_SELECTOR
-      ).getItem()
-    );
-    pl.getInventory().setItem(
-      6,
-      DTC.itemsManager.gens.get(
-        ItemsManager.ItemKey.PREVIEW_MAP_ENTRY
-      ).getItem()
-    );
+    BiConsumer<Integer, ItemsManager.ItemKey> setter = (i, key) -> {
+      pl.getInventory().setItem(
+        i,
+        DTC.itemsManager.gens.get(key).getItem()
+      );
+    };
+    
+    setter.accept(1, ItemsManager.ItemKey.GAME_MENU);
+    setter.accept(2, ItemsManager.ItemKey.COSMETICS_ENTRY);
+    setter.accept(4, ItemsManager.ItemKey.ROLE_SELECTOR);
+    setter.accept(6, ItemsManager.ItemKey.PREVIEW_MAP_ENTRY);
+    setter.accept(7, ItemsManager.ItemKey.ARENA_ENTRY);
   }
   
   static final Pattern weaponSuffix = Pattern.compile(
@@ -987,6 +1031,25 @@ public class PlayerUtils {
     }
     
     if (!hasPickaxe) give(pl, Material.GOLDEN_PICKAXE);
+  }
+  
+  static public void applyCoreAttackEffect(Player pl) {
+    pl.damageItemStack(EquipmentSlot.HAND, 1);
+    pl.setExhaustion(pl.getExhaustion() + 0.2f);
+    
+    BiConsumer<PotionEffectType, Integer> effector = (type, level) -> {
+      PlayerUtils.addEffect(
+        pl,
+        type,
+        10 * 20,
+        level
+      );
+    };
+    
+    effector.accept(PotionEffectType.GLOWING, 1);
+    effector.accept(PotionEffectType.SLOWNESS, 1);
+    effector.accept(PotionEffectType.MINING_FATIGUE, 1);
+    effector.accept(PotionEffectType.WEAKNESS, 1);
   }
   
   static public boolean banBothHandItem(Player pl, Material type) {
@@ -1116,11 +1179,17 @@ public class PlayerUtils {
     }.runTaskTimer(DTC.instance, 0, 1);
   }
   
-  static public List<Player> getTeammates(Game.Side side) {
+  static public List<Player> getPlayersByDataFilter(
+    Predicate<PlayerData> pred
+  ) {
     return all().stream().filter(p -> {
-      PlayerData data = DTC.game.getPlayerData(p);
-      return data.alive && data.side.equals(side);
+      PlayerData d = DTC.game.getPlayerData(p);
+      return pred.test(d);
     }).toList();
+  }
+  
+  static public List<Player> getTeammates(Game.Side side) {
+    return getPlayersByDataFilter(d -> d.alive && d.side == side);
   }
   
   static public List<Player> getTeammates(Player pl) {
@@ -1128,6 +1197,9 @@ public class PlayerUtils {
   }
   
   static public List<Player> getEnemies(Game.Side side) {
+    if (side == Game.Side.SPECTATOR) {
+      return getPlayersByDataFilter(d -> d.side != side);
+    }
     return getTeammates(side.opposite());
   }
   

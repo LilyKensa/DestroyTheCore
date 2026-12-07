@@ -1,5 +1,6 @@
 package dev.huey.destroyTheCore.records;
 
+import dev.huey.destroyTheCore.utils.CoreUtils;
 import java.util.HashMap;
 import java.util.Map;
 import org.bukkit.Location;
@@ -128,6 +129,18 @@ public class Pos implements ConfigurationSerializable {
     return this;
   }
   
+  public Pos yaw(float yaw) {
+    Pos that = clone();
+    that.yaw = yaw;
+    return that;
+  }
+  
+  public Pos pitch(float pitch) {
+    Pos that = clone();
+    that.pitch = pitch;
+    return that;
+  }
+  
   public void setPos(double x, double y, double z) {
     this.x = x;
     this.y = y;
@@ -140,15 +153,15 @@ public class Pos implements ConfigurationSerializable {
   }
   
   public int floorX() {
-    return (int) x;
+    return Location.locToBlock(x);
   }
   
   public int floorY() {
-    return (int) y;
+    return Location.locToBlock(y);
   }
   
   public int floorZ() {
-    return (int) z;
+    return Location.locToBlock(z);
   }
   
   public Pos add(double dx, double dy, double dz) {
@@ -176,7 +189,8 @@ public class Pos implements ConfigurationSerializable {
   }
   
   public Pos spawnPoint() {
-    return center().add(0, -0.25, 0);
+    return center().add(0, -0.25, 0).yaw(CoreUtils.snapAngle(this.yaw))
+      .pitch(5);
   }
   
   public boolean isSameBlockAs(Pos that) {
